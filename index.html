@@ -659,44 +659,11 @@
                     </div>
                 </div>
 
-                <!-- SHOWJUDGR -- Coming Soon. No Stripe price exists yet, so this card
-                     calls openWaitlist, NOT openSubscribe; nothing here reaches checkout.
-                     `relative` on the card and `mr-24` on the category badge exist only to
-                     clear the absolutely-positioned Coming Soon badge. Flipping this to a
-                     Subscribe button is the LAST step, after the live price ID is set on the
-                     store host and the API is restarted. -->
-                <div class="product-card bg-white rounded-xl shadow-sm card-hover accent-operations relative" data-category="operations" data-product="SHOWJUDGR">
-                    <span class="absolute top-3 right-3 text-[10px] font-semibold bg-amber-500 text-white px-2 py-0.5 rounded-full uppercase tracking-wider">Coming Soon</span>
-                    <div class="p-6">
-                        <div class="flex items-start justify-between mb-4">
-                            <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center">
-                                <!-- Star, not the shield-check — that exact path is COMPLI's and
-                                     duplicating it made the two cards read as the same product. -->
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-                            </div>
-                            <span class="text-xs font-medium bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full mr-24">Operations</span>
-                        </div>
-                        <h3 class="text-lg font-bold mb-1">SHOWJUDGR</h3>
-                        <p class="text-sm text-gray-500 mb-4">Car show registration and judging. Online entry sign-up, per-class score sheets, People&rsquo;s Choice voting, printable parking layouts, and season points that carry across every show in your series.</p>
-                        <p class="text-xs text-amber-600 bg-amber-50 rounded px-2 py-1 mb-3">Launching soon. Join the waitlist to be notified at launch and see a live demo.</p>
-                        <div class="flex items-baseline gap-1 mb-5">
-                            <span class="text-sm text-gray-500">Pricing announced at launch</span>
-                        </div>
-                        <div class="flex gap-2">
-                            <button onclick="openWaitlist('SHOWJUDGR')" class="flex-1 text-center text-sm font-medium py-2 px-4 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors">Join Waitlist</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SHOWJUDGR go-live ladder. Kept OUT of the live card above and held
-                     in a <template> so it renders NOTHING until activateShowjudgrLadder()
-                     copies it in — which only happens when SHOWJUDGR_SELLABLE === true.
-                     That is the whole card body (badge-free: a sellable card is not
-                     "Coming Soon"). Three rungs: Show Pass one-time, Season monthly
-                     (primary), Season annual. The Free tier is the top link — self-serve
-                     signup lives in the app itself. All three buy buttons call
-                     openSubscribe('SHOWJUDGR', <price label>, <plan>). -->
-                <template id="showjudgrLadderTpl">
+                <!-- SHOWJUDGR -- on sale. The pricing ladder is written straight into the
+                     page (it used to sit in a <template> behind a JS switch, so anything that
+                     read the page without running scripts, like search engines and link
+                     previews, still saw the old Coming Soon card). -->
+                <div class="product-card bg-white rounded-xl shadow-sm card-hover accent-operations" data-category="operations" data-product="SHOWJUDGR">
                     <div class="p-6">
                         <div class="flex items-start justify-between mb-4">
                             <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center">
@@ -721,7 +688,7 @@
                         </div>
                         <p class="text-xs text-center text-gray-400 mt-3"><a href="showjudgr.html" class="text-purple-700 font-medium hover:underline">See all features &amp; watch the full tour &rarr;</a></p>
                     </div>
-                </template>
+                </div>
 
                 <!-- COMPLI -->
                 <div class="product-card bg-white rounded-xl shadow-sm card-hover accent-operations" data-category="operations" data-product="COMPLI">
@@ -1083,19 +1050,6 @@
 
     const API_URL = 'https://app.plainspokenfoundrynine.com/store-api';
 
-    // SHOWJUDGR go-live switch. FALSE ships the Coming Soon / waitlist card;
-    // flipping it to TRUE swaps in the 3-rung pricing ladder (Show Pass / Season
-    // monthly / Season annual) on load — see activateShowjudgrLadder() below.
-    //
-    // ⚠️ This is the LAST step of going sellable and must land in the SAME change
-    // that (1) sets the three live Stripe price IDs on the store host
-    // (STRIPE_SHOWJUDGR_SHOWPASS_PRICE_ID / _SEASON_ / _ANNUAL_) and (2) restarts
-    // pf9-store-api. Ordering rule: while it is false, a premature deploy degrades
-    // safely to lead capture; if it were true with the prices still unset, every
-    // ladder button would 400 at checkout. Same tables-first ordering that kept
-    // FIELDVIEWR safe on 08-08.
-    const SHOWJUDGR_SELLABLE = true;
-
     // Mobile menu
     document.getElementById('mobileMenuBtn').addEventListener('click', function() {
         document.getElementById('mobileMenu').classList.toggle('hidden');
@@ -1243,21 +1197,6 @@
     }
     if (document.readyState === 'complete') pf9ProductDeepLink();
     else window.addEventListener('load', function() { setTimeout(pf9ProductDeepLink, 0); });
-
-    // Swap the SHOWJUDGR Coming Soon card for the pricing ladder, but ONLY when the
-    // go-live switch is on. While it is off this is a no-op and the waitlist card
-    // stands — so nothing here can turn a not-yet-priced app into broken buy
-    // buttons. Runs at parse time (the card + template are already above it).
-    (function activateShowjudgrLadder() {
-        try {
-            if (!SHOWJUDGR_SELLABLE) return;
-            var card = document.querySelector('.product-card[data-product="SHOWJUDGR"]');
-            var tpl  = document.getElementById('showjudgrLadderTpl');
-            if (!card || !tpl) return;
-            card.innerHTML = tpl.innerHTML;   // badge-free ladder body replaces Coming Soon
-            card.classList.remove('relative'); // the badge it cleared is gone now
-        } catch (e) {}
-    })();
 
     // `subscription_started` used to fire from here on ?checkout=success, and never could:
     // Stripe lands on login.html?subscribed=<app>. Moved there 2026-08-04. Adding &email= to
