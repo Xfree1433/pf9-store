@@ -744,7 +744,13 @@ document.getElementById("mForm").addEventListener("submit", function(e){
   if(!fU.value){ fErr.textContent="Choose a unit, or Common area."; fU.focus(); return; }
   var d=(fD.value||"").trim();
   if(!d){ fErr.textContent="Add a short description."; fD.focus(); return; }
-  var t = {id:"T-"+(nextTicket++), b:fB.value, unit:fU.value, cat:fC.value, pri:fP.value, status:"Open", created:new Date(), desc:d.slice(0,800), mine:true, justAdded:true};
+  /* map every select value back to the seed lists, so only known strings get rendered */
+  var pick=function(list,v){ for(var i=0;i<list.length;i++){ if(list[i]===v) return list[i]; } return null; };
+  var bOk=null; for(var i=0;i<BUILDINGS.length;i++){ if(BUILDINGS[i].id===fB.value) bOk=BUILDINGS[i].id; }
+  var uOk=pick(["Common area","Building-wide"], fU.value); if(!uOk){ var uu=unitById(fU.value); if(uu && uu.b===bOk) uOk=uu.id; }
+  var cOk=pick(CATS, fC.value)||CATS[0], pOk=pick(["Low","Normal","High","Emergency"], fP.value)||"Normal";
+  if(!bOk || !uOk){ fErr.textContent="Choose a building and unit from the lists."; return; }
+  var t = {id:"T-"+(nextTicket++), b:bOk, unit:uOk, cat:cOk, pri:pOk, status:"Open", created:new Date(), desc:d.slice(0,800), mine:true, justAdded:true};
   userTickets.unshift(t);
   bd.classList.remove("open");
   ui.mS="active"; ui.mB="all"; ui.mQ="";
