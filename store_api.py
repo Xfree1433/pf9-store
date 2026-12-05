@@ -382,6 +382,29 @@ def _trial_price_display(sub):
         return None
 
 
+def _trial_price_period(sub):
+    """How often the trial's price recurs, as (per, after): ('mo', 'monthly')
+    or ('yr', 'once a year').
+
+    Read off the line item's own `recurring.interval`, like the amount, so a
+    yearly plan is never described as monthly. That happened once: the $399
+    SHOWJUDGR annual plan's notice said "$399/mo" and "monthly after that"
+    (Sep 2026). Anything not plainly yearly falls back to monthly, which is
+    what every other PF9 plan is.
+    """
+    try:
+        items = ((sub.get('items') or {}).get('data')) or []
+        price = (items[0].get('price') or {}) if items else {}
+        recurring = price.get('recurring') or {}
+        interval = recurring.get('interval')
+        count = recurring.get('interval_count') or 1
+        if interval == 'year' and count == 1:
+            return ('yr', 'once a year')
+    except Exception:
+        pass
+    return ('mo', 'monthly')
+
+
 def _subscription_coupons(sub):
     """The coupon objects attached to a subscription, across Stripe API shapes.
 
@@ -3050,6 +3073,7 @@ def _handle_trial_will_end(sub):
     trial_end_iso = datetime.utcfromtimestamp(int(te)).isoformat() if te else None
     trial_end_display = _format_trial_end(trial_end_iso)
     price_display = _trial_price_display(sub)
+    price_per, price_after = _trial_price_period(sub)
 
     # Look up who this is from our own records (avoids an extra Stripe call).
     row = None
@@ -3141,6 +3165,8 @@ def _handle_trial_will_end(sub):
             product=row['product'],
             price_display=price_display,
             trial_end_display=trial_end_display,
+            price_per=price_per,
+            price_after=price_after,
         )
     except Exception as e:
         print(f'[Store API] Pre-charge notice error for {subscription_id}: {e}')
@@ -3396,7 +3422,8 @@ def _send_welcome_email(email, name, product, password, provisioned):
         print(f'[Store API] Welcome email sent to {email}')
 
 
-def _send_trial_ending_email(email, name, product, price_display, trial_end_display):
+def _send_trial_ending_email(email, name, product, price_display, trial_end_display,
+                             price_per='mo', price_after='monthly'):
     """The day-27 pre-charge notice. Returns True only if Resend accepted it.
 
     Copy is ported from Klaviyo template TGNJvL so the wording the customer gets
@@ -3427,11 +3454,11 @@ def _send_trial_ending_email(email, name, product, price_display, trial_end_disp
         <p style="font-size:15px; line-height:1.65;">Hi {first_name},</p>
         <p style="font-size:15px; line-height:1.65;">Your {app_label} trial ends on <strong>{e_date}</strong>. Here's exactly what happens:</p>
         <div style="border:1px solid #1a1a1a; border-radius:4px; padding:16px 20px; margin:20px 0;">
-            <p style="margin:0; font-size:15px; line-height:1.6;"><strong>Your card is charged ${e_price} on {e_date}</strong>, then monthly after that. It's the card you entered at checkout.</p>
+            <p style="margin:0; font-size:15px; line-height:1.6;"><strong>Your card is charged ${e_price} on {e_date}</strong>, then {price_after} after that. It's the card you entered at checkout.</p>
         </div>
         <table style="width:100%; border-collapse:collapse; border:1px solid #e8e8e8; margin:20px 0; font-size:14px; line-height:1.5;">
             <tr><td style="padding:14px 20px; border-bottom:1px solid #f0f0f0;"><strong>Nothing changes in the app.</strong> Everything you've set up stays exactly as it is.</td></tr>
-            <tr><td style="padding:14px 20px; border-bottom:1px solid #f0f0f0;"><strong>Flat pricing.</strong> ${e_price}/mo, unlimited users — adding your team doesn't change the bill.</td></tr>
+            <tr><td style="padding:14px 20px; border-bottom:1px solid #f0f0f0;"><strong>Flat pricing.</strong> ${e_price}/{price_per}, unlimited users — adding your team doesn't change the bill.</td></tr>
             <tr><td style="padding:14px 20px;"><strong>Cancel any time</strong>, including before {e_date} if you'd rather not continue. Takes about 15 seconds, and you won't be charged.</td></tr>
         </table>
         <p style="font-size:15px; line-height:1.65;">You don't need to do anything to keep going.</p>
