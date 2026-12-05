@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>INSPECTR Sandbox · Ridgeline Fabrication</title>
+<meta name="description" content="Sandbox copy of INSPECTR loaded with sample shop-floor inspections for a fictional fab shop. Nothing is saved.">
+<style>
+:root{
+  --paper:#ffffff; --oat:#f7f4f1; --rule:#e3dbd2; --rule-strong:#d1c6ba;
+  --ink:#1a120d; --body:#443931; --muted:#76695e; --faint:#a3978b;
+  --btn:#3b281d; --btn-hover:#2a1c14;
+  --copper:#e07122; --copper-text:#a14c14; --espresso:#211006;
+  --good:#288a26; --warn:#e07122; --bad:#b42318; --mine:#16a34a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--body);background:var(--oat);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--copper-text)}
+h1,h2,h3{color:var(--ink);font-weight:600;letter-spacing:-.03em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sandbox banner */
+.sbx{background:var(--espresso);color:#e9e1d8;font-size:.82rem;padding:7px 16px;text-align:center}
+.sbx a{color:#fff;font-weight:600;white-space:nowrap;margin-left:6px}
+
+/* top bar */
+.top{background:var(--paper);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;text-decoration:none;letter-spacing:-.02em}
+.badge{background:var(--btn);color:#fff;border-radius:8px;padding:3px 7px;font-size:.7rem;font-weight:800;letter-spacing:.5px}
+.co{color:var(--muted);font-size:.88rem;padding-left:12px;border-left:1px solid var(--rule)}
+.top-links{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:.88rem}
+.top-links a{text-decoration:none;font-weight:500}
+.top-links a:hover{text-decoration:underline}
+@media(max-width:640px){.top-links a{display:none}.co{display:none}}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--btn);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;font-size:.92rem}
+.pill:hover{background:var(--btn-hover)}
+.pill.sm{padding:7px 14px;font-size:.85rem}
+.ghost{display:inline-flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:1px solid var(--rule-strong);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:.85rem;text-decoration:none}
+.ghost:hover{border-color:var(--btn)}
+.tabs{max-width:1080px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap;font-size:.92rem}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--copper);font-weight:600}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:#efe9e3;color:var(--body);font-size:.74rem;font-weight:600;text-align:center;line-height:18px}
+.cnt.hot{background:#fbe3d0;color:var(--copper-text)}
+
+main{max-width:1080px;margin:0 auto;padding:22px 16px 48px}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vh h1{font-size:1.55rem}
+.vh p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.sec{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--copper-text);font-weight:600;margin:22px 0 8px}
+.back{display:inline-block;margin-bottom:10px;font-size:.88rem}
+
+/* chips */
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.84rem;color:var(--muted)}
+.who{color:var(--ink);font-weight:600}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.74rem;font-weight:600;line-height:1.6;white-space:nowrap}
+.you{background:#dcfce7;color:#15803d}
+.rec{background:#fbe3d0;color:var(--copper-text)}
+.ok{background:#e3f1e2;color:var(--good)}
+.bad{background:#fde8e6;color:var(--bad)}
+.neu{background:#efe9e3;color:var(--body)}
+.linkbtn{background:none;border:0;padding:0;color:var(--copper-text);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-align:left}
+
+/* stats */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:1.5rem;color:var(--ink);letter-spacing:-.03em;font-weight:600}
+.stat span{font-size:.8rem;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols>div{min-width:0}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.due{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--rule-strong);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.due.over{border-left-color:var(--bad)}
+.due.today{border-left-color:var(--warn)}
+.due h3{font-size:.98rem}
+.due .meta{margin-top:2px}
+.ins{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ins.mine{border-top:3px solid var(--mine)}
+.ins-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ttl{background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font-weight:600;font-size:1rem;text-align:left;letter-spacing:-.02em}
+.ttl:hover{text-decoration:underline}
+.ins .ref{color:var(--body);font-size:.88rem;margin-top:2px}
+.fails{margin:8px 0 0;padding:0;list-style:none;font-size:.88rem}
+.fails li{padding:3px 0 3px 14px;position:relative;overflow-wrap:anywhere}
+.fails li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%;background:var(--bad)}
+.ins-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);background:var(--paper);border:1px dashed var(--rule-strong);border-radius:16px}
+.repeat{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--bad);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.repeat h3{font-size:1rem}
+.repeat p{margin:4px 0 8px;font-size:.9rem}
+
+/* filters */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:4px 0 14px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);font-weight:500}
+.fld.grow{flex:1 1 240px}
+select,input[type=text],input[type=search],textarea{background:var(--paper);border:1px solid var(--rule-strong);border-radius:10px;padding:9px 11px;font-size:.95rem;max-width:100%}
+select{padding-right:28px}
+.bar .note{margin-left:auto;font-size:.85rem;color:var(--muted);padding-bottom:9px}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center;font-size:.85rem;color:var(--muted)}
+.mtag{background:var(--oat);border:1px solid var(--rule);border-radius:999px;padding:2px 10px;font-size:.78rem;cursor:pointer;color:var(--body)}
+.mtag:hover{border-color:var(--copper);color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:999px;overflow:hidden}
+.seg button{background:var(--paper);border:0;padding:6px 12px;font-size:.82rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn);color:#fff}
+
+/* detail */
+.dhead{background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--copper);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.dhead.mine{border-top-color:var(--mine)}
+.dhead h1{font-size:1.35rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 18px;margin:14px 0 4px;font-size:.88rem}
+.facts div small{display:block;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.facts div span{color:var(--ink);overflow-wrap:anywhere}
+.dacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.items{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.items>li{padding:12px 16px;border-top:1px solid var(--rule)}
+.items>li:first-child{border-top:0}
+.items>li.f{background:#fffaf8}
+.it{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.it-t{display:flex;gap:10px;align-items:baseline;color:var(--ink);font-weight:500;min-width:0;flex:1 1 260px}
+.it-n{flex:none;width:24px;height:24px;border-radius:50%;background:#fbeee2;color:var(--copper-text);font-weight:700;font-size:.76rem;display:inline-flex;align-items:center;justify-content:center}
+.it-x{margin:8px 0 0 34px;font-size:.9rem}
+.it-x p{margin:0 0 8px;overflow-wrap:anywhere}
+.ph{width:180px;max-width:100%;aspect-ratio:4/3;border-radius:12px;border:1px solid var(--rule);background:repeating-linear-gradient(135deg,#efe9e3 0 10px,#f7f4f1 10px 20px);display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px;font-size:.76rem;color:var(--muted);overflow:hidden}
+.ph b{color:var(--ink);font-weight:600;font-size:.8rem}
+.ph.none{justify-content:center;align-items:center;text-align:center;background:var(--oat);border-style:dashed}
+img.phimg{display:block;width:180px;max-width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--rule)}
+.r-pass{background:#e3f1e2;color:var(--good)}
+.r-fail{background:#fde8e6;color:var(--bad)}
+.r-na{background:#efe9e3;color:var(--muted)}
+
+/* templates */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tcard{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.tcard h3{font-size:1.02rem}
+.tcard .n{font-size:.86rem;color:var(--muted)}
+.tcard details{font-size:.88rem}
+.tcard summary{cursor:pointer;color:var(--copper-text);font-weight:600}
+.tcard ol{margin:8px 0 0;padding-left:20px}
+.tcard ol li{margin:2px 0}
+.tcard .go{margin-top:auto;padding-top:6px}
+
+/* corrective actions */
+.ca{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--warn);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ca.over{border-left-color:var(--bad)}
+.ca.done{border-left-color:var(--good)}
+.ca.mine{border-top:3px solid var(--mine)}
+.ca h3{font-size:1rem}
+.ca p{margin:6px 0 8px;font-size:.9rem}
+.ca .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+/* new inspection */
+.wcard{background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--copper);border-radius:16px;padding:20px;max-width:760px}
+.row{margin-bottom:16px}
+.row>label,.row>.lbl{display:block;font-weight:600;color:var(--ink);font-size:.92rem;margin-bottom:6px}
+.row .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.row input[type=text],.row select,.row textarea{width:100%}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.gps{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--oat);border:1px solid var(--rule);border-radius:12px;padding:9px 12px;font-size:.9rem}
+.gps b{color:var(--ink);font-weight:600}
+.pfn{display:inline-flex;border:1px solid var(--rule-strong);border-radius:999px;overflow:hidden;flex:none}
+.pfn label{position:relative;padding:7px 14px;cursor:pointer;font-size:.86rem;font-weight:600;background:var(--paper);border-left:1px solid var(--rule);color:var(--muted)}
+.pfn label:first-child{border-left:0}
+.pfn input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0}
+.pfn label:focus-within{outline:3px solid var(--copper);outline-offset:-3px}
+.pfn label.on-pass{background:#e3f1e2;color:var(--good)}
+.pfn label.on-fail{background:#fde8e6;color:var(--bad)}
+.pfn label.on-na{background:#efe9e3;color:var(--ink)}
+.failbox{margin:10px 0 2px 34px;background:#fdf3f1;border:1px solid #f4d3cd;border-radius:12px;padding:12px}
+.failbox label.l{display:block;font-weight:600;color:var(--ink);font-size:.85rem;margin-bottom:4px}
+.failbox textarea{width:100%;min-height:70px}
+.fb-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.photo-btn{position:relative}
+.photo-btn:focus-within{outline:3px solid var(--copper);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--ink);font-size:.88rem}
+.chk input{margin-top:3px;accent-color:var(--btn);width:16px;height:16px}
+.err{color:var(--bad);font-size:.86rem;margin:0 0 12px}
+.err:empty{display:none}
+.wacts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.prog{font-size:.85rem;color:var(--muted)}
+
+/* report (print view) */
+.rnote{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:#fbeee2;border:1px solid #f3d3b6;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:.9rem;color:var(--ink)}
+.rep{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:32px;max-width:820px;margin:0 auto;color:#222;box-shadow:0 1px 3px rgba(33,16,6,.06)}
+.rep-h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:16px}
+.rep-h h1{font-size:1.3rem}
+.rep-h .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.rep-h .id{text-align:right;font-size:.9rem}
+.rep-res{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:4px;font-weight:700;font-size:.85rem}
+.rep .facts{margin:0 0 18px}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:var(--oat);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.res{white-space:nowrap;font-weight:700}
+.rep h2{font-size:1rem;margin:22px 0 10px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.rgrid figure{margin:0;font-size:.8rem;color:var(--muted)}
+.rgrid figcaption{margin-top:4px}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:30px;font-size:.82rem;color:var(--muted)}
+.sign div{border-top:1px solid #999;padding-top:6px}
+.rep-f{margin-top:24px;padding-top:10px;border-top:1px solid var(--rule);font-size:.76rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--espresso);color:#fff;padding:11px 18px;border-radius:12px;font-size:.9rem;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+
+footer{background:var(--espresso);color:#c9bdb1;padding:26px 16px;font-size:.86rem}
+.foot{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+footer a{color:#efe6dc}
+footer b{color:#fff;font-weight:600}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .summary{grid-template-columns:1fr 1fr;gap:6px}
+  .stat{padding:10px}
+  .stat b{font-size:1.2rem}
+  .bar .note{margin-left:0;width:100%;padding-bottom:0}
+  .fld{flex:1 1 140px}
+  .fld select{width:100%}
+  .two{grid-template-columns:1fr}
+  .failbox,.it-x{margin-left:0}
+  .rep{padding:18px}
+  .wcard{padding:16px}
+}
+@media print{
+  .sbx,.top,footer,#toast,.noprint{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .rep{border:0;box-shadow:none;padding:0;max-width:none}
+  .tbl{overflow:visible;border-color:#ccc}
+  table{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="sbx">Sandbox · No card · No email · Nothing saved — your changes vanish when you close the tab <a href="/?product=INSPECTR">INSPECTR is $29/mo flat →</a></div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="Plainspoken Foundry Nine store home"><span class="badge">PF9</span><span>INSPECTR</span></a>
+    <span class="co">Ridgeline Fabrication · Pell Creek</span>
+    <div class="top-links">
+      <a href="inspectr-sandbox.html">About this sandbox</a>
+      <a href="/">PF9 store</a>
+      <button type="button" class="pill sm" data-go="new">+ New inspection</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="INSPECTR views">
+    <button type="button" class="tab" data-go="dashboard">Dashboard <span class="cnt hot" id="c-due"></span></button>
+    <button type="button" class="tab" data-go="inspections">Inspections <span class="cnt" id="c-ins"></span></button>
+    <button type="button" class="tab" data-go="templates">Templates <span class="cnt" id="c-tpl"></span></button>
+    <button type="button" class="tab" data-go="actions">Corrective actions <span class="cnt hot" id="c-ca"></span></button>
+    <button type="button" class="tab" data-go="new">New inspection</button>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="foot">
+    <div><span class="badge">PF9</span> &nbsp;Plainspoken Foundry Nine</div>
+    <div><b>Flat pricing</b> · <b>30-day free trial</b> · <b>Cancel anytime</b></div>
+    <div><a href="inspectr-sandbox.html">About this sandbox</a> · <a href="/">Store</a> · <a href="mailto:support@plainspokenfoundrynine.com">support@plainspokenfoundrynine.com</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- dates (all relative to today) ---------- */
+var T0=new Date();T0.setHours(0,0,0,0);
+function at(day,h,m){var d=new Date(T0);d.setDate(d.getDate()+day);d.setHours(h,m,0,0);return d;}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dayDiff(d){var a=new Date(d);a.setHours(0,0,0,0);return Math.round((a-T0)/864e5);}
+function fmtDay(d){var k=dayDiff(d);if(k===0)return 'Today';if(k===-1)return 'Yesterday';if(k===1)return 'Tomorrow';return DOW[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate();}
+function fmtTime(d){var h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+(m<10?'0':'')+m+(h<12?' AM':' PM');}
+function fmtWhen(d){return fmtDay(d)+', '+fmtTime(d);}
+function fmtLong(d){return DOW[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()+', '+fmtTime(d);}
+function fmtShort(d){return MON[d.getMonth()]+' '+d.getDate();}
+function dueLabel(k){if(k<0)return 'Overdue by '+plural(-k,'day');if(k===0)return 'Due today';if(k===1)return 'Due tomorrow';return 'Due in '+k+' days';}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function plural(n,w){return n+' '+(n===1?w:(/[^aeiou]y$/.test(w)?w.slice(0,-1)+'ies':w+'s'));}
+function opt(v,label,cur){return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(label)+'</option>';}
+function terms(q){return q.toLowerCase().split(/\s+/).filter(Boolean);}
+/* return the seed list's own string for v, or null, so only known strings are stored */
+function known(list,v){for(var i=0;i<list.length;i++){if(list[i]===v)return list[i];}return null;}
+
+/* ---------- people ---------- */
+var P={
+  dale:{n:'Dale Kowalski',r:'1st Shift Supervisor'},
+  rosa:{n:'Rosa Mendez',r:'CNC Machinist'},
+  keisha:{n:'Keisha Bryant',r:'CNC Machinist'},
+  tom:{n:'Tom Avery',r:'Welder'},
+  sam:{n:'Sam Whitfield',r:'Welder'},
+  casey:{n:'Casey Morrow',r:'Material Handler'},
+  eli:{n:'Eli Tran',r:'Maintenance Tech'},
+  nadia:{n:'Nadia Brooks',r:'Quality Lead'}
+};
+
+/* ---------- checklist templates ---------- */
+var TPL=[
+  {id:'forklift',name:'Forklift pre-shift',cat:'Equipment',freq:'Every shift',every:1,
+   assets:[{n:'Shop forklift',loc:'Bay 1, Ridgeline Fabrication'}],
+   items:['Horn sounds','Backup alarm and lights work','Service and parking brakes hold','Steering free, no excess play','Forks, heel and chains: no cracks or bends','No hydraulic leaks at mast or tilt cylinders','Propane tank secure, valve and hose OK','Seat belt latches','Tires: no chunks or flat spots']},
+  {id:'weld',name:'Weld booth / fume extraction',cat:'Safety',freq:'Weekly',every:7,
+   assets:[{n:'Weld Bay 1',loc:'Bay 3, Ridgeline Fabrication'},{n:'Weld Bay 2',loc:'Bay 3, Ridgeline Fabrication'}],
+   items:['Fume arm airflow at the hood (ribbon test)','Extractor filter gauge in the green','Fume arm holds position','Welding curtains intact, no gaps','Gas cylinders chained and capped','Ground clamp and leads: no cracked insulation','Extinguisher within 30 ft and charged','Booth clear of combustibles']},
+  {id:'crane',name:'Overhead crane monthly',cat:'Equipment',freq:'Monthly',every:30,
+   assets:[{n:'5-ton bridge crane, Bay 3',loc:'Bay 3, Ridgeline Fabrication'}],
+   items:['Hook: no cracks, throat not opened, latch closes','Wire rope: no broken wires, kinks or crushing','Upper limit switch stops the hoist','Pendant buttons and e-stop work','Hoist brake holds the test load','Bridge and trolley travel smooth, end stops in place','Capacity marking visible from the floor','Warning horn and light work']},
+  {id:'ext',name:'Fire extinguisher monthly',cat:'Safety',freq:'Monthly',every:30,
+   assets:[{n:'All 14 extinguisher stations',loc:'Shop floor, Ridgeline Fabrication'}],
+   items:['Gauge in the green','Pin and tamper seal intact','Mounted, sign visible, path clear','No dents, corrosion or damaged hose','Annual service tag current','Monthly tag initialed']},
+  {id:'ppe',name:'PPE station weekly',cat:'Safety',freq:'Weekly',every:7,
+   assets:[{n:'PPE station, main aisle',loc:'Main aisle, Ridgeline Fabrication'}],
+   items:['Safety glasses stocked','Earplugs stocked','Cut-resistant gloves, sizes M to XL','Face shields clean, no cracks','Eyewash bottles sealed and in date','First-aid kit stocked']},
+  {id:'recv',name:'Receiving inspection',cat:'Quality',freq:'Every delivery',every:0,ref:'PO and material',
+   assets:[{n:'Receiving dock',loc:'Receiving dock, Ridgeline Fabrication'}],
+   items:['PO number and packing list match','Quantity counted matches the packing list','Material cert (MTR) included','Heat number on the material matches the MTR','No shipping damage, rust or bent stock','Spot-check size and thickness with calipers','Tagged and put away in the right rack']},
+  {id:'fai',name:'First-article dimensional check',cat:'Quality',freq:'Every new job',every:0,ref:'Job and part',
+   assets:[{n:'Mill #1',loc:'Quality bench, Ridgeline Fabrication'},{n:'Mill #2',loc:'Quality bench, Ridgeline Fabrication'},{n:'CNC Lathe',loc:'Quality bench, Ridgeline Fabrication'},{n:'Press Brake',loc:'Quality bench, Ridgeline Fabrication'}],
+   items:['Drawing rev matches the traveler','Critical dimension A within tolerance','Critical dimension B within tolerance','Hole positions within tolerance','Threads pass go/no-go gauge','Edges deburred, no sharp corners','Surface finish meets the drawing callout']}
+];
+var TPL_IDS=TPL.map(function(t){return t.id;});
+function tplById(id){for(var i=0;i<TPL.length;i++)if(TPL[i].id===id)return TPL[i];return null;}
+var RES=['pass','fail','na'];
+var RES_LABEL={pass:'Pass',fail:'Fail',na:'N/A'};
+
+/* ---------- seeded inspections ---------- */
+/* [day, hour, minute, template, asset index, inspector, reference, {item: [note, photo label]}, N/A items, inspection note] */
+var SEED=[
+[-34,7,12,'crane',0,'eli','',{},[],'Monthly crane check. Test lift at 4,000 lb, brake held, no drift.'],
+[-20,6,40,'ext',0,'eli','',{},[],'All 14 stations checked. Station 9 by the paint booth was blocked by a parts cart, moved it.'],
+[-19,9,5,'weld',1,'tom','',{0:['Ribbon barely moves at the hood. Arm feels weak even at full open.','Fume arm hood, Weld Bay 2'],1:['Filter gauge in the red.','Extractor filter gauge']},[],''],
+[-17,10,30,'recv',0,'nadia','PO 4452 · 3/16 in. HR plate, 12 sheets',{2:['No MTR in the paperwork. Plate tagged HOLD at the dock.','Packing list, PO 4452']},[],''],
+[-15,8,20,'fai',0,'rosa','J-24130 manifold blocks',{},[],'All dims in. Released to run 120 pcs.'],
+[-14,6,15,'ppe',0,'dale','',{0:['Glasses dispenser empty.',null]},[],''],
+[-12,9,10,'weld',1,'sam','',{0:['Still weak with the new filter. Ribbon only lifts a little at the hood.','Ribbon test, Weld Bay 2']},[],''],
+[-11,9,40,'weld',0,'tom','',{},[],''],
+[-9,13,5,'recv',0,'nadia','PO 4468 · 2x2x1/8 square tube, 30 sticks',{},[],'MTR in the box. Counted 30.'],
+[-8,15,25,'fai',1,'keisha','J-24144 hinge tabs',{3:['Hole pattern shifted .006 in X. Tolerance is +/-.003. First part on hold.','Hinge tab hole pattern']},[],''],
+[-7,6,20,'ppe',0,'dale','',{1:['Earplug dispenser about empty, maybe a day left.',null]},[],''],
+[-6,6,5,'forklift',0,'casey','',{1:['Backup alarm not sounding. Lights work.',null]},[],'Truck parked until the alarm is fixed.'],
+[-5,9,15,'weld',1,'tom','',{0:['Third week in a row. Ribbon barely lifts even after the filter and the duct fix. Arm tagged out, welding moved to Bay 1.','Tag-out on the fume arm']},[],''],
+[-4,9,35,'weld',0,'sam','',{},[],'Running double since Bay 2 is tagged out.'],
+[-2,11,50,'recv',0,'nadia','PO 4479 · .035 ER70S-6 wire, 8 spools',{},[5],''],
+[-1,6,8,'forklift',0,'casey','',{},[],'']
+];
+var INS=[],nextIns=1031;
+SEED.forEach(function(s){
+  var t=tplById(s[3]),a=t.assets[s[4]];
+  var res=t.items.map(function(it,i){
+    if(s[7][i])return {r:'fail',note:s[7][i][0],ph:s[7][i][1]};
+    if(s[8].indexOf(i)>-1)return {r:'na',note:'',ph:null};
+    return {r:'pass',note:'',ph:null};
+  });
+  INS.push({id:'INS-'+(nextIns++),tpl:t.id,asset:a.n,gps:a.loc,ref:s[6],by:P[s[5]].n,role:P[s[5]].r,date:at(s[0],s[1],s[2]),res:res,note:s[9],mine:false});
+});
+INS.sort(function(a,b){return b.date-a.date;});
+var MINE=[];
+function all(){return MINE.concat(INS);}
+function insById(id){var l=all();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null;}
+function tally(ins){var c={pass:0,fail:0,na:0};ins.res.forEach(function(x){c[x.r]++;});return c;}
+
+/* ---------- corrective actions ---------- */
+var CA=[
+  {id:'CA-101',ins:'INS-1033',item:1,action:'Replace the extractor filter cartridge on Weld Bay 2 and retest airflow',owner:'Eli Tran',due:at(-17,15,0),closed:at(-16,10,40),closeNote:'New cartridge in, gauge back in the green. Airflow a little better.'},
+  {id:'CA-102',ins:'INS-1034',item:2,action:'Get the MTR from the supplier before the plate is released',owner:'Nadia Brooks',due:at(-15,15,0),closed:at(-14,9,20),closeNote:'Supplier sent the MTR. Heat number matches. Plate released.'},
+  {id:'CA-103',ins:'INS-1036',item:0,action:'Restock safety glasses from the supply cage',owner:'Dale Kowalski',due:at(-14,15,0),closed:at(-14,7,5),closeNote:'Restocked, two boxes.'},
+  {id:'CA-104',ins:'INS-1037',item:0,action:'Check the Weld Bay 2 duct run for a blockage',owner:'Eli Tran',due:at(-10,15,0),closed:at(-9,14,30),closeNote:'Cleared a wad of grinding dust out of the elbow above the booth. Airflow better at the hood.'},
+  {id:'CA-105',ins:'INS-1040',item:3,action:'Re-indicate the fixture on Mill #2 and re-run the first article',owner:'Rosa Mendez',due:at(1,15,0),closed:null,closeNote:''},
+  {id:'CA-106',ins:'INS-1041',item:1,action:'Reorder earplugs, one bulk case',owner:'Dale Kowalski',due:at(2,15,0),closed:null,closeNote:''},
+  {id:'CA-107',ins:'INS-1042',item:1,action:'Replace the forklift backup alarm',owner:'Eli Tran',due:at(-4,15,0),closed:at(-5,11,0),closeNote:'New alarm installed and tested.'},
+  {id:'CA-108',ins:'INS-1043',item:0,action:'Get the extractor vendor out to check the Weld Bay 2 blower motor',owner:'Eli Tran',due:at(-1,15,0),closed:null,closeNote:''}
+];
+CA.forEach(function(c){c.mine=false;});
+var nextCa=109;
+function caFor(insId,item){for(var i=0;i<CA.length;i++)if(CA[i].ins===insId&&CA[i].item===item)return CA[i];return null;}
+function caById(id){for(var i=0;i<CA.length;i++)if(CA[i].id===id)return CA[i];return null;}
+function openCA(){return CA.filter(function(c){return !c.closed;});}
+function caOver(c){return !c.closed&&dayDiff(c.due)<0;}
+
+/* ---------- schedules: recurring templates, one per asset ---------- */
+var SCHED=[];
+TPL.forEach(function(t){if(t.every)t.assets.forEach(function(a,ix){SCHED.push({tpl:t,asset:a.n,ix:ix});});});
+function lastFor(tid,asset){var l=all().filter(function(i){return i.tpl===tid&&i.asset===asset;}).sort(function(a,b){return b.date-a.date;});return l[0]||null;}
+function dueList(){
+  return SCHED.map(function(s){
+    var last=lastFor(s.tpl.id,s.asset),k;
+    if(last){var d=new Date(last.date);d.setHours(0,0,0,0);d.setDate(d.getDate()+s.tpl.every);k=dayDiff(d);}else k=0;
+    return {s:s,last:last,k:k};
+  }).sort(function(a,b){return a.k-b.k;});
+}
+/* repeat fails: same template, same asset, same checklist item failed more than once */
+function failCount(tid,asset,item){return all().filter(function(i){return i.tpl===tid&&i.asset===asset&&i.res[item]&&i.res[item].r==='fail';}).length;}
+function repeats(){
+  var m={},out=[];
+  all().forEach(function(i){i.res.forEach(function(x,ix){if(x.r!=='fail')return;var k=i.tpl+'|'+i.asset+'|'+ix;(m[k]=m[k]||{tpl:i.tpl,asset:i.asset,item:ix,list:[]}).list.push(i);});});
+  Object.keys(m).forEach(function(k){if(m[k].list.length>1){m[k].list.sort(function(a,b){return a.date-b.date;});out.push(m[k]);}});
+  return out.sort(function(a,b){return b.list.length-a.list.length;});
+}
+function insRepeat(i){return i.res.some(function(x,ix){return x.r==='fail'&&failCount(i.tpl,i.asset,ix)>1;});}
+
+/* photos the visitor attaches live only in memory as object URLs */
+var PHOTOS={};
+
+/* ---------- state ---------- */
+var S={view:'dashboard',id:null,tpl:'all',res:'all',q:'',ca:'open',newTpl:null};
+var main=document.getElementById('main');
+
+/* ---------- shared bits ---------- */
+function resChip(c){return c.fail?'<span class="chip bad">'+plural(c.fail,'fail')+'</span>':'<span class="chip ok">Passed</span>';}
+function insTitle(i){var t=tplById(i.tpl);return t.name+' · '+i.asset;}
+function insCard(i){
+  var t=tplById(i.tpl),c=tally(i);
+  var h='<article class="ins'+(i.mine?' mine':'')+'" id="c-'+esc(i.id)+'" tabindex="-1">';
+  h+='<div class="ins-h"><div><button type="button" class="ttl" data-ins="'+esc(i.id)+'">'+esc(insTitle(i))+'</button>';
+  if(i.ref)h+='<div class="ref">'+esc(i.ref)+'</div>';
+  h+='<div class="meta" style="margin-top:3px"><span>'+esc(i.id)+'</span><span class="who">'+esc(i.by)+'</span><span>'+esc(fmtWhen(i.date))+'</span></div></div>';
+  h+='<div>'+resChip(c)+'</div></div>';
+  var fl=i.res.map(function(x,ix){return x.r==='fail'?{x:x,ix:ix}:null;}).filter(Boolean);
+  if(fl.length)h+='<ul class="fails">'+fl.map(function(f){return '<li><b>'+esc(t.items[f.ix])+'</b>'+(f.x.note?': '+esc(f.x.note):'')+'</li>';}).join('')+'</ul>';
+  h+='<div class="ins-f"><span class="chip neu">'+c.pass+' pass · '+c.fail+' fail · '+c.na+' N/A</span>';
+  if(i.mine)h+='<span class="chip you">You added this</span>';
+  if(insRepeat(i))h+='<span class="chip bad">Repeat fail</span>';
+  var oc=i.res.filter(function(x,ix){var ca=caFor(i.id,ix);return ca&&!ca.closed;}).length;
+  if(oc)h+='<span class="chip rec">'+plural(oc,'open action')+'</span>';
+  h+='<button type="button" class="linkbtn" data-report="'+esc(i.id)+'" style="margin-left:auto;font-size:.85rem">PDF report</button></div>';
+  return h+'</article>';
+}
+function photoHTML(i,ix,x){
+  var key=i.id+'-'+ix;
+  if(PHOTOS[key])return '<img class="phimg" data-ph="'+esc(key)+'" alt="Photo attached to item '+(ix+1)+'">';
+  if(x.ph)return '<div class="ph" role="img" aria-label="Sample photo: '+esc(x.ph)+'"><span>Photo</span><b>'+esc(x.ph)+'</b></div>';
+  return '<div class="ph none">No photo attached</div>';
+}
+function fillPhotos(){
+  Array.prototype.forEach.call(main.querySelectorAll('img[data-ph]'),function(img){var u=PHOTOS[img.getAttribute('data-ph')];if(u)img.src=u;});
+}
+
+/* ---------- views ---------- */
+function vDashboard(){
+  var dl=dueList(),over=dl.filter(function(d){return d.k<0;}),soon=dl.filter(function(d){return d.k>=0&&d.k<=7;});
+  var oc=openCA(),ocOver=oc.filter(caOver).length;
+  var recent=all().filter(function(i){return dayDiff(i.date)>=-30;}),p=0,f=0,clean=0;
+  recent.forEach(function(i){var c=tally(i);p+=c.pass;f+=c.fail;if(!c.fail)clean++;});
+  var rate=p+f?Math.round(p*100/(p+f)):100;
+  var h='<div class="vh"><div><h1>Dashboard</h1><p>Ridgeline Fabrication · 40 people · '+plural(TPL.length,'checklist')+' · '+plural(all().length,'inspection')+' on file</p></div><button type="button" class="pill" data-go="new">+ New inspection</button></div>';
+  h+='<div class="summary"><div class="stat"><b style="color:'+(over.length?'var(--bad)':'var(--ink)')+'">'+over.length+'</b><span>overdue</span></div>';
+  h+='<div class="stat"><b>'+soon.length+'</b><span>due in the next 7 days</span></div>';
+  h+='<div class="stat"><b>'+oc.length+'</b><span>open corrective actions'+(ocOver?', '+ocOver+' late':'')+'</span></div>';
+  h+='<div class="stat"><b>'+rate+'%</b><span>items passed, last 30 days ('+clean+' of '+recent.length+' inspections clean)</span></div></div>';
+  h+='<div class="cols"><div><div class="sec" style="margin-top:4px">Due and overdue</div>';
+  dl.forEach(function(d){
+    var cls=d.k<0?' over':d.k===0?' today':'';
+    h+='<div class="due'+cls+'"><div><h3>'+esc(d.s.tpl.name)+'</h3><div class="meta"><span>'+esc(d.s.asset)+'</span><span>'+(d.last?'Last done '+esc(fmtDay(d.last.date))+' by '+esc(d.last.by):'Never done')+'</span></div></div>';
+    h+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip '+(d.k<0?'bad':d.k===0?'rec':'neu')+'">'+esc(dueLabel(d.k))+'</span><button type="button" class="ghost" data-start="'+esc(d.s.tpl.id)+'" data-asset="'+d.s.ix+'">Start</button></div></div>';
+  });
+  h+='</div><div><div class="sec" style="margin-top:4px">Open corrective actions</div>';
+  if(!oc.length)h+='<div class="empty">Nothing open. Nice.</div>';
+  oc.slice().sort(function(a,b){return a.due-b.due;}).forEach(function(c){h+=caHTML(c,true);});
+  var rp=repeats();
+  if(rp.length){
+    h+='<div class="sec">Repeat fails</div>';
+    rp.forEach(function(r){
+      var t=tplById(r.tpl);
+      h+='<div class="repeat"><h3>'+esc(t.items[r.item])+'</h3><p>'+esc(r.asset)+' · failed '+r.list.length+' times: '+r.list.map(function(i){return esc(fmtShort(i.date));}).join(', ')+'. A fix that doesn\'t hold shows up here.</p><button type="button" class="linkbtn" data-search="'+esc(r.asset)+'">See every '+esc(r.asset)+' inspection</button></div>';
+    });
+  }
+  h+='</div></div>';
+  h+='<div class="sec">Latest inspections</div>'+all().slice(0,4).map(insCard).join('');
+  h+='<p style="margin:12px 0 0"><button type="button" class="linkbtn" data-go="inspections">See all '+plural(all().length,'inspection')+'</button></p>';
+  main.innerHTML=h;fillPhotos();
+}
+
+function matchQ(i,ts){
+  if(!ts.length)return true;
+  var t=tplById(i.tpl);
+  var s=[i.id,t.name,i.asset,i.ref,i.by,i.note,i.gps].concat(i.res.map(function(x,ix){return x.r==='fail'?t.items[ix]+' '+x.note:'';})).join(' ').toLowerCase();
+  return ts.every(function(w){return s.indexOf(w)>-1;});
+}
+function listMatches(){
+  var ts=terms(S.q);
+  return all().filter(function(i){
+    var c=tally(i);
+    return (S.tpl==='all'||i.tpl===S.tpl)&&(S.res==='all'||(S.res==='fail'?c.fail>0:c.fail===0))&&matchQ(i,ts);
+  });
+}
+function vInspections(){
+  var h='<div class="vh"><div><h1>Inspections</h1><p>Every inspection, newest first. Open one for the photos, notes and the PDF report.</p></div><button type="button" class="pill" data-go="new">+ New inspection</button></div>';
+  h+='<div class="bar"><div class="fld grow"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Asset, item, person, PO or job" value="'+esc(S.q)+'" autocomplete="off"></div>';
+  h+='<div class="fld"><label for="f-tpl">Checklist</label><select id="f-tpl">'+opt('all','All checklists',S.tpl)+TPL.map(function(t){return opt(t.id,t.name,S.tpl);}).join('')+'</select></div>';
+  h+='<div class="fld"><label for="f-res">Result</label><select id="f-res">'+opt('all','Any result',S.res)+opt('fail','Has a fail',S.res)+opt('pass','Passed clean',S.res)+'</select></div></div>';
+  h+='<div class="sugs"><span>Try:</span>'+['Weld Bay 2','forklift','MTR','hinge','crane'].map(function(s){return '<button type="button" class="mtag" data-search="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';
+  h+='<div id="results"></div>';
+  main.innerHTML=h;
+  var q=document.getElementById('f-q'),ft=document.getElementById('f-tpl'),fr=document.getElementById('f-res');
+  q.oninput=function(){S.q=q.value;results();syncHash();};
+  ft.onchange=function(){S.tpl=known(TPL_IDS,ft.value)||'all';results();};
+  fr.onchange=function(){S.res=known(['all','fail','pass'],fr.value)||'all';results();};
+  results();
+}
+function results(){
+  var box=document.getElementById('results');if(!box)return;
+  var l=listMatches(),n=all().length;
+  var h='<div class="meta" style="margin-bottom:10px"><span>Showing '+l.length+' of '+n+'</span>';
+  if(S.q||S.tpl!=='all'||S.res!=='all')h+='<button type="button" class="linkbtn" id="f-clear">Clear filters</button>';
+  h+='</div>';
+  if(!l.length)h+='<div class="empty">No inspections match. Try "weld" or "forklift", or clear the filters.</div>';
+  else h+=l.map(insCard).join('');
+  box.innerHTML=h;
+  var c=document.getElementById('f-clear');
+  if(c)c.onclick=function(){S.q='';S.tpl='all';S.res='all';render(false,'f-q');};
+}
+
+function notFound(what){
+  main.innerHTML='<div class="empty">That '+what+' isn\'t in this sandbox. <button type="button" class="linkbtn" data-go="inspections">Back to inspections</button></div>';
+}
+function vDetail(){
+  var i=insById(S.id);if(!i){notFound('inspection');return;}
+  var t=tplById(i.tpl),c=tally(i);
+  var h='<button type="button" class="linkbtn back" data-go="inspections">← All inspections</button>';
+  h+='<div class="dhead'+(i.mine?' mine':'')+'"><div class="ins-h"><div><div class="meta"><span>'+esc(i.id)+'</span><span>'+esc(t.cat)+' · '+esc(t.freq)+'</span>'+(i.mine?'<span class="chip you">You added this</span>':'')+'</div><h1 style="margin-top:4px">'+esc(insTitle(i))+'</h1>'+(i.ref?'<div class="ref" style="margin-top:2px">'+esc(i.ref)+'</div>':'')+'</div><div>'+resChip(c)+'</div></div>';
+  h+='<div class="facts"><div><small>Inspector</small><span>'+esc(i.by)+', '+esc(i.role)+'</span></div><div><small>Done</small><span>'+esc(fmtWhen(i.date))+'</span></div><div><small>GPS tag</small><span>'+(i.gps?esc(i.gps):'Not tagged')+'</span></div><div><small>Score</small><span>'+c.pass+' pass · '+c.fail+' fail · '+c.na+' N/A</span></div></div>';
+  if(i.note)h+='<p style="margin:10px 0 0;color:var(--ink)">'+esc(i.note)+'</p>';
+  h+='<div class="dacts"><button type="button" class="pill sm" data-report="'+esc(i.id)+'">PDF report</button><button type="button" class="ghost" data-start="'+esc(i.tpl)+'" data-asset="'+t.assets.map(function(a){return a.n;}).indexOf(i.asset)+'">Run this checklist again</button></div></div>';
+  h+='<ol class="items">';
+  i.res.forEach(function(x,ix){
+    h+='<li class="'+(x.r==='fail'?'f':'')+'"><div class="it"><span class="it-t"><span class="it-n">'+(ix+1)+'</span><span>'+esc(t.items[ix])+'</span></span><span class="chip r-'+x.r+'">'+RES_LABEL[x.r]+'</span></div>';
+    if(x.r==='fail'){
+      var ca=caFor(i.id,ix),fc=failCount(i.tpl,i.asset,ix);
+      h+='<div class="it-x">'+(x.note?'<p>'+esc(x.note)+'</p>':'')+photoHTML(i,ix,x);
+      h+='<div class="meta" style="margin-top:8px">';
+      if(fc>1)h+='<span class="chip bad">Repeat fail · '+fc+'x on '+esc(i.asset)+'</span>';
+      if(ca)h+='<span>'+esc(ca.id)+': '+esc(ca.action)+'</span><span class="chip '+(ca.closed?'ok':caOver(ca)?'bad':'rec')+'">'+(ca.closed?'Closed '+esc(fmtShort(ca.closed)):esc(dueLabel(dayDiff(ca.due))))+'</span><button type="button" class="linkbtn" data-go="actions">Corrective actions</button>';
+      else h+='<span>No corrective action opened</span>';
+      h+='</div>';
+      if(fc>1)h+='<p style="margin:8px 0 0"><button type="button" class="linkbtn" data-search="'+esc(i.asset)+'">See the history for '+esc(i.asset)+'</button></p>';
+      h+='</div>';
+    }
+    h+='</li>';
+  });
+  h+='</ol>';
+  main.innerHTML=h;fillPhotos();
+}
+
+function vReport(){
+  var i=insById(S.id);if(!i){notFound('report');return;}
+  var t=tplById(i.tpl),c=tally(i);
+  var h='<div class="noprint"><button type="button" class="linkbtn back" data-ins="'+esc(i.id)+'">← Back to '+esc(i.id)+'</button>';
+  h+='<div class="rnote"><span>This is how the PDF report looks. Print it or save it as a PDF from your browser.</span><button type="button" class="pill sm" data-print="1">Print / Save as PDF</button></div></div>';
+  h+='<article class="rep"><div class="rep-h"><div><div class="k">Inspection report</div><h1>'+esc(t.name)+'</h1><div>'+esc(i.asset)+(i.ref?' · '+esc(i.ref):'')+'</div></div>';
+  h+='<div class="id"><div><b>'+esc(i.id)+'</b></div><div>Ridgeline Fabrication</div><span class="rep-res '+(c.fail?'r-fail':'r-pass')+'">'+(c.fail?'FAILED · '+plural(c.fail,'item'):'PASSED')+'</span></div></div>';
+  h+='<div class="facts"><div><small>Inspector</small><span>'+esc(i.by)+', '+esc(i.role)+'</span></div><div><small>Date and time</small><span>'+esc(fmtLong(i.date))+'</span></div><div><small>GPS tag</small><span>'+(i.gps?esc(i.gps):'Not tagged')+'</span></div><div><small>Result</small><span>'+c.pass+' pass · '+c.fail+' fail · '+c.na+' N/A</span></div></div>';
+  h+='<div class="tbl"><table><thead><tr><th>#</th><th>Checklist item</th><th>Result</th><th>Notes</th></tr></thead><tbody>';
+  i.res.forEach(function(x,ix){
+    var ca=caFor(i.id,ix);
+    h+='<tr><td>'+(ix+1)+'</td><td>'+esc(t.items[ix])+'</td><td class="res" style="color:'+(x.r==='fail'?'var(--bad)':x.r==='pass'?'var(--good)':'var(--muted)')+'">'+RES_LABEL[x.r]+'</td><td>'+esc(x.note||'')+(ca?(x.note?'<br>':'')+'<small>'+esc(ca.id)+': '+esc(ca.action)+(ca.closed?' (closed)':'')+'</small>':'')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  if(i.note)h+='<h2>Inspector notes</h2><p style="margin:0">'+esc(i.note)+'</p>';
+  var fl=[];i.res.forEach(function(x,ix){if(x.r==='fail')fl.push(ix);});
+  if(fl.length){
+    h+='<h2>Photos</h2><div class="rgrid">'+fl.map(function(ix){return '<figure>'+photoHTML(i,ix,i.res[ix])+'<figcaption>Item '+(ix+1)+': '+esc(t.items[ix])+'</figcaption></figure>';}).join('')+'</div>';
+  }
+  h+='<div class="sign"><div>Inspected by: '+esc(i.by)+'</div><div>Reviewed by</div></div>';
+  h+='<div class="rep-f"><span>Generated by INSPECTR · Plainspoken Foundry Nine</span><span>'+esc(i.id)+' · Page 1 of 1</span></div></article>';
+  main.innerHTML=h;fillPhotos();
+}
+
+function vTemplates(){
+  var h='<div class="vh"><div><h1>Checklist templates</h1><p>Your checklists, built the way your shop runs them. In INSPECTR you edit these to fit; here you can run any of them.</p></div></div><div class="tgrid">';
+  TPL.forEach(function(t){
+    var used=all().filter(function(i){return i.tpl===t.id;}).sort(function(a,b){return b.date-a.date;});
+    h+='<div class="tcard"><div class="meta"><span class="chip neu">'+esc(t.cat)+'</span><span>'+esc(t.freq)+'</span></div><h3>'+esc(t.name)+'</h3>';
+    h+='<div class="n">'+plural(t.items.length,'item')+' · '+plural(t.assets.length,'asset')+' · '+(used.length?'last run '+esc(fmtDay(used[0].date)):'not run yet')+'</div>';
+    h+='<details><summary>See the checklist</summary><ol>'+t.items.map(function(it){return '<li>'+esc(it)+'</li>';}).join('')+'</ol></details>';
+    h+='<div class="go"><button type="button" class="pill sm" data-start="'+esc(t.id)+'" data-asset="0">Start inspection</button></div></div>';
+  });
+  main.innerHTML=h+'</div>';
+}
+
+function caHTML(c,compact){
+  var i=insById(c.ins),t=i?tplById(i.tpl):null,over=caOver(c);
+  var h='<div class="ca'+(c.closed?' done':over?' over':'')+(c.mine?' mine':'')+'" id="ca-'+esc(c.id)+'"><h3>'+esc(c.action)+'</h3>';
+  h+='<div class="meta" style="margin-top:4px"><span>'+esc(c.id)+'</span><span class="who">'+esc(c.owner)+'</span>';
+  h+=c.closed?'<span class="chip ok">Closed '+esc(fmtShort(c.closed))+'</span>':'<span class="chip '+(over?'bad':'rec')+'">'+esc(dueLabel(dayDiff(c.due)))+'</span>';
+  if(c.mine)h+='<span class="chip you">You added this</span>';
+  if(i&&failCount(i.tpl,i.asset,c.item)>1)h+='<span class="chip bad">Repeat fail</span>';
+  h+='</div>';
+  if(i)h+='<p>From <button type="button" class="linkbtn" data-ins="'+esc(i.id)+'">'+esc(i.id)+'</button>, '+esc(i.asset)+', item '+(c.item+1)+': '+esc(t.items[c.item])+'</p>';
+  if(c.closed&&c.closeNote&&!compact)h+='<p style="color:var(--ink)">'+esc(c.closeNote)+'</p>';
+  if(!compact){
+    h+='<div class="acts">'+(c.closed?'<button type="button" class="ghost" data-reopen-ca="'+esc(c.id)+'">Reopen</button>':'<button type="button" class="pill sm" data-close-ca="'+esc(c.id)+'">Mark done</button>')+'</div>';
+  }
+  return h+'</div>';
+}
+function vActions(){
+  var op=openCA(),ov=op.filter(caOver).length,done=CA.filter(function(c){return c.closed;});
+  var h='<div class="vh"><div><h1>Corrective actions</h1><p>Every failed item can open one. Mark one done and it moves to closed (memory only).</p></div></div>';
+  h+='<div class="summary" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>'+op.length+'</b><span>open</span></div><div class="stat"><b style="color:'+(ov?'var(--bad)':'var(--ink)')+'">'+ov+'</b><span>past due</span></div><div class="stat"><b>'+done.length+'</b><span>closed</span></div></div>';
+  h+='<div class="bar"><span class="seg" role="group" aria-label="Show">'+[['open','Open'],['closed','Closed'],['all','All']].map(function(b){return '<button type="button" data-cafilter="'+b[0]+'" aria-pressed="'+(S.ca===b[0])+'">'+b[1]+'</button>';}).join('')+'</span></div>';
+  var l=CA.filter(function(c){return S.ca==='all'||(S.ca==='open'?!c.closed:!!c.closed);});
+  l.sort(function(a,b){return (b.mine-a.mine)||(!!a.closed-!!b.closed)||(a.closed&&b.closed?b.closed-a.closed:a.due-b.due);});
+  if(!l.length)h+='<div class="empty">'+(S.ca==='open'?'Nothing open. Fail an item on a new inspection and you\'ll see one land here.':'Nothing here.')+'</div>';
+  h+=l.map(function(c){return caHTML(c,false);}).join('');
+  main.innerHTML=h;
+}
+
+/* ---------- new inspection ---------- */
+var DRAFTS={},visitorName='';
+function draftFor(t){
+  if(!DRAFTS[t.id])DRAFTS[t.id]={asset:0,ref:'',gps:'',res:t.items.map(function(){return null;}),notes:t.items.map(function(){return '';}),photos:t.items.map(function(){return null;}),ca:t.items.map(function(){return true;}),note:''};
+  return DRAFTS[t.id];
+}
+function vNewPick(){
+  var h='<div class="vh"><div><h1>New inspection</h1><p>Pick a checklist. On a phone this is where your inspector starts.</p></div></div><div class="tgrid">';
+  TPL.forEach(function(t){
+    h+='<div class="tcard"><div class="meta"><span class="chip neu">'+esc(t.cat)+'</span><span>'+esc(t.freq)+'</span></div><h3>'+esc(t.name)+'</h3><div class="n">'+plural(t.items.length,'item')+'</div><div class="go"><button type="button" class="pill sm" data-start="'+esc(t.id)+'" data-asset="0">Start</button></div></div>';
+  });
+  main.innerHTML=h+'</div>';
+}
+function vNew(){
+  var t=tplById(S.newTpl);if(!t){vNewPick();return;}
+  var d=draftFor(t);
+  var h='<button type="button" class="linkbtn back" data-go="new">← Pick a different checklist</button>';
+  h+='<div class="vh"><div><h1>'+esc(t.name)+'</h1><p>Tick each item. A fail asks for a note and a photo. It goes to the top of Inspections when you submit. Nothing is saved when you close the tab.</p></div></div>';
+  h+='<form class="wcard" id="nf" novalidate><div id="n-err" class="err" role="alert"></div>';
+  h+='<div class="two"><div class="row"><label for="n-asset">Asset</label><select id="n-asset">'+t.assets.map(function(a,ix){return opt(ix,a.n,d.asset);}).join('')+'</select></div>';
+  h+='<div class="row"><label for="n-name">Inspector</label><input type="text" id="n-name" maxlength="40" placeholder="Sandbox visitor" value="'+esc(visitorName)+'"></div></div>';
+  if(t.ref)h+='<div class="row"><label for="n-ref">'+esc(t.ref)+'</label><input type="text" id="n-ref" maxlength="80" placeholder="'+(t.id==='recv'?'e.g. PO 4481 · 11 ga CRS sheet, 20 sheets':'e.g. J-24158 bushings')+'" value="'+esc(d.ref)+'"></div>';
+  h+='<div class="row"><span class="lbl">Location</span><div class="gps"><span id="n-gps">'+(d.gps?'GPS: <b>'+esc(d.gps)+'</b>':'Not tagged yet')+'</span><button type="button" class="ghost" id="n-gpsbtn">'+(d.gps?'Clear tag':'Tag location')+'</button></div><div class="hint">The sandbox tags a fixed spot in the shop. On a phone, INSPECTR reads the GPS.</div></div>';
+  h+='<div class="row"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="lbl" style="font-weight:600;color:var(--ink);font-size:.92rem">Checklist</span><span class="prog" id="n-prog"></span><button type="button" class="ghost" id="n-allpass">Mark the rest Pass</button></div><ol class="items">';
+  t.items.forEach(function(it,ix){
+    h+='<li id="it'+ix+'"><div class="it"><span class="it-t"><span class="it-n">'+(ix+1)+'</span><span id="lb'+ix+'">'+esc(it)+'</span></span>';
+    h+='<span class="pfn" role="radiogroup" aria-labelledby="lb'+ix+'">'+RES.map(function(r){return '<label class="'+(d.res[ix]===r?'on-'+r:'')+'"><input type="radio" name="r'+ix+'" value="'+r+'" data-item="'+ix+'"'+(d.res[ix]===r?' checked':'')+'>'+RES_LABEL[r]+'</label>';}).join('')+'</span></div>';
+    h+='<div class="failbox" id="fb'+ix+'"'+(d.res[ix]==='fail'?'':' hidden')+'><label class="l" for="nt'+ix+'">What\'s wrong?</label><textarea id="nt'+ix+'" data-note="'+ix+'" maxlength="500" placeholder="What you saw, where, and what you did about it">'+esc(d.notes[ix])+'</textarea>';
+    h+='<div class="fb-row"><label class="ghost photo-btn">Attach photo<input type="file" accept="image/*" capture="environment" class="sr" data-photo="'+ix+'"></label><span id="pv'+ix+'"></span>';
+    h+='<label class="chk"><input type="checkbox" data-ca="'+ix+'"'+(d.ca[ix]?' checked':'')+'>Open a corrective action</label></div></div></li>';
+  });
+  h+='</ol></div>';
+  h+='<div class="row"><label for="n-note">Notes for the report (optional)</label><textarea id="n-note" maxlength="800" placeholder="Anything the next person should know">'+esc(d.note)+'</textarea></div>';
+  h+='<div class="wacts"><button type="submit" class="pill">Submit inspection</button><button type="button" class="ghost" data-go="dashboard">Cancel</button></div></form>';
+  main.innerHTML=h;
+  t.items.forEach(function(it,ix){showPreview(ix,d);});
+  progress(t,d);
+  var form=document.getElementById('nf');
+  form.addEventListener('change',function(ev){
+    var el=ev.target,ix;
+    if(el.type==='radio'){
+      ix=+el.getAttribute('data-item');if(!(ix>=0&&ix<t.items.length))return;
+      d.res[ix]=known(RES,el.value);markItem(ix,d);progress(t,d);
+      if(d.res[ix]==='fail'){var n=document.getElementById('nt'+ix);if(n)n.focus();}
+    }else if(el.hasAttribute('data-ca')){ix=+el.getAttribute('data-ca');if(ix>=0&&ix<t.items.length)d.ca[ix]=el.checked;}
+    else if(el.hasAttribute('data-photo')){
+      ix=+el.getAttribute('data-photo');if(!(ix>=0&&ix<t.items.length))return;
+      var f=el.files&&el.files[0];
+      if(f&&/^image\//.test(f.type)){if(d.photos[ix])URL.revokeObjectURL(d.photos[ix]);d.photos[ix]=URL.createObjectURL(f);showPreview(ix,d);toast('Photo attached. It stays in this tab only.');}
+      else if(f){toast('That file isn\'t an image. Pick a photo.');}
+    }else if(el.id==='n-asset'){var a=parseInt(el.value,10);d.asset=(a>=0&&a<t.assets.length)?a:0;if(d.gps)d.gps=t.assets[d.asset].loc;gpsUI(d);}
+  });
+  form.addEventListener('input',function(ev){
+    var el=ev.target;
+    if(el.hasAttribute('data-note')){var ix=+el.getAttribute('data-note');if(ix>=0&&ix<t.items.length)d.notes[ix]=el.value;}
+    else if(el.id==='n-note')d.note=el.value;
+    else if(el.id==='n-ref')d.ref=el.value;
+    else if(el.id==='n-name')visitorName=el.value;
+  });
+  document.getElementById('n-gpsbtn').onclick=function(){d.gps=d.gps?'':t.assets[d.asset].loc;gpsUI(d);toast(d.gps?'Tagged: '+d.gps+'.':'Location tag cleared.');};
+  document.getElementById('n-allpass').onclick=function(){
+    var n=0;d.res.forEach(function(r,ix){if(!r){d.res[ix]='pass';n++;markItem(ix,d);var inp=form.querySelector('input[name="r'+ix+'"][value="pass"]');if(inp)inp.checked=true;}});
+    progress(t,d);toast(n?plural(n,'item')+' marked Pass.':'Every item already has an answer.');
+  };
+  form.addEventListener('submit',function(ev){ev.preventDefault();submit(t,d);});
+}
+function gpsUI(d){
+  var s=document.getElementById('n-gps'),b=document.getElementById('n-gpsbtn');if(!s)return;
+  s.innerHTML=d.gps?'GPS: <b>'+esc(d.gps)+'</b>':'Not tagged yet';b.textContent=d.gps?'Clear tag':'Tag location';
+}
+function markItem(ix,d){
+  var li=document.getElementById('it'+ix);if(!li)return;
+  Array.prototype.forEach.call(li.querySelectorAll('.pfn label'),function(l){var v=l.querySelector('input').value;l.className=(d.res[ix]===v?'on-'+v:'');});
+  var fb=document.getElementById('fb'+ix);if(fb)fb.hidden=d.res[ix]!=='fail';
+}
+function showPreview(ix,d){
+  var box=document.getElementById('pv'+ix);if(!box)return;
+  while(box.firstChild)box.removeChild(box.firstChild);
+  if(d.photos[ix]){var img=document.createElement('img');img.className='phimg';img.style.width='96px';img.alt='Photo for item '+(ix+1);img.src=d.photos[ix];box.appendChild(img);}
+  else{box.textContent='No photo yet';box.style.fontSize='.82rem';box.style.color='var(--muted)';}
+}
+function progress(t,d){
+  var p=document.getElementById('n-prog');if(!p)return;
+  var a=d.res.filter(Boolean).length,f=d.res.filter(function(r){return r==='fail';}).length;
+  p.textContent=a+' of '+t.items.length+' answered'+(f?' · '+plural(f,'fail'):'');
+}
+function submit(t,d){
+  var err=document.getElementById('n-err');
+  var miss=d.res.indexOf(null);
+  if(miss>-1){err.textContent='Item '+(miss+1)+' needs Pass, Fail or N/A.';var r=document.querySelector('input[name="r'+miss+'"]');if(r)r.focus();return;}
+  for(var i=0;i<d.res.length;i++){if(d.res[i]==='fail'&&d.notes[i].trim().length<3){err.textContent='Item '+(i+1)+' failed. Add a short note saying what\'s wrong.';var n=document.getElementById('nt'+i);if(n)n.focus();return;}}
+  var a=t.assets[d.asset]||t.assets[0];
+  var name=visitorName.trim().slice(0,40)||'Sandbox visitor';
+  var ins={id:'INS-'+(nextIns++),tpl:t.id,asset:a.n,gps:d.gps,ref:d.ref.trim().slice(0,80),by:name,role:'Visitor',date:new Date(),note:d.note.trim().slice(0,800),mine:true,
+    res:d.res.map(function(r,ix){var v=known(RES,r)||'pass';return {r:v,note:v==='fail'?d.notes[ix].trim().slice(0,500):'',ph:null};})};
+  var opened=0;
+  ins.res.forEach(function(x,ix){
+    if(x.r!=='fail')return;
+    if(d.photos[ix])PHOTOS[ins.id+'-'+ix]=d.photos[ix];
+    if(d.ca[ix]){CA.unshift({id:'CA-'+(nextCa++),ins:ins.id,item:ix,action:'Fix: '+t.items[ix].toLowerCase(),owner:name,due:at(7,15,0),closed:null,closeNote:'',mine:true});opened++;}
+  });
+  MINE.unshift(ins);
+  DRAFTS[t.id]=null;
+  S.view='inspections';S.q='';S.tpl='all';S.res='all';
+  render();
+  window.scrollTo(0,0);
+  var el=document.getElementById('c-'+ins.id);if(el)el.focus({preventScroll:true});
+  var c=tally(ins);
+  toast(ins.id+' submitted'+(c.fail?' with '+plural(c.fail,'fail'):', all clear')+(opened?' and '+plural(opened,'corrective action')+' opened':'')+'. Gone when you close the tab.');
+}
+
+/* ---------- shell ---------- */
+var tt;
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},3800);}
+function counts(){
+  var od=dueList().filter(function(d){return d.k<0;}).length;
+  document.getElementById('c-due').textContent=od?od+' late':'';
+  document.getElementById('c-due').style.display=od?'':'none';
+  document.getElementById('c-ins').textContent=all().length;
+  document.getElementById('c-tpl').textContent=TPL.length;
+  document.getElementById('c-ca').textContent=openCA().length;
+  var cur={inspection:'inspections',report:'inspections'}[S.view]||S.view;
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
+    if(b.getAttribute('data-go')===cur)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+}
+function hashFor(){
+  if(S.view==='inspections')return '#inspections'+(S.q?'='+encodeURIComponent(S.q):'');
+  if(S.view==='inspection'||S.view==='report')return '#'+S.view+'/'+encodeURIComponent(S.id||'');
+  if(S.view==='new')return '#new'+(S.newTpl?'/'+S.newTpl:'');
+  return '#'+S.view;
+}
+function syncHash(){var hs=hashFor();try{if(location.hash!==hs)history.replaceState(null,'',hs);}catch(x){}}
+function render(keep,focusId){
+  ({dashboard:vDashboard,inspections:vInspections,inspection:vDetail,report:vReport,templates:vTemplates,actions:vActions,new:vNew}[S.view]||vDashboard)();
+  counts();
+  syncHash();
+  if(focusId){var f=document.getElementById(focusId);if(f)f.focus();}
+}
+function go(v,noScroll){
+  S.view=v;render();
+  if(!noScroll)window.scrollTo(0,0);
+  if(v==='inspections'&&S.q){var q=document.getElementById('f-q');if(q){q.focus();var l=q.value.length;try{q.setSelectionRange(l,l);}catch(x){}}}
+  else main.focus({preventScroll:true});
+}
+
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b||b.type==='submit')return;
+  var a;
+  if((a=b.getAttribute('data-go'))){if(a==='new')S.newTpl=null;go(known(['dashboard','inspections','templates','actions','new'],a)||'dashboard');return;}
+  if((a=b.getAttribute('data-ins'))){var i=insById(a);if(i){S.id=i.id;go('inspection');}return;}
+  if((a=b.getAttribute('data-report'))){var r=insById(a);if(r){S.id=r.id;go('report');}return;}
+  if((a=b.getAttribute('data-start'))){
+    var t=tplById(a);if(!t)return;
+    var ax=parseInt(b.getAttribute('data-asset'),10);
+    S.newTpl=t.id;var d=draftFor(t);if(ax>=0&&ax<t.assets.length){d.asset=ax;if(d.gps)d.gps=t.assets[ax].loc;}
+    go('new');var first=document.querySelector('input[name="r0"]');if(first)first.focus();return;
+  }
+  if((a=b.getAttribute('data-search'))){S.q=a;S.tpl='all';S.res='all';go('inspections');return;}
+  if((a=b.getAttribute('data-cafilter'))){S.ca=known(['open','closed','all'],a)||'open';render();var nb=document.querySelector('[data-cafilter="'+S.ca+'"]');if(nb)nb.focus();return;}
+  if((a=b.getAttribute('data-close-ca'))){var c=caById(a);if(c){c.closed=new Date();c.closeNote='Marked done in the sandbox.';render();toast(c.id+' marked done. Memory only.');}return;}
+  if((a=b.getAttribute('data-reopen-ca'))){var o=caById(a);if(o){o.closed=null;o.closeNote='';render();toast(o.id+' reopened.');}return;}
+  if(b.hasAttribute('data-print')){window.print();return;}
+});
+
+function fromHash(){
+  var h=(location.hash||'').slice(1),v,rest='';
+  try{h=decodeURIComponent(h);}catch(x){}
+  var m=h.match(/^([a-z]+)(?:[\/=](.*))?$/);
+  v=m?m[1]:'';rest=m&&m[2]?m[2]:'';
+  if(v==='inspections'){S.q=rest;S.tpl='all';S.res='all';}
+  if(v==='inspection'||v==='report'){var i=insById(rest);S.id=i?i.id:null;}
+  if(v==='new'){S.newTpl=known(TPL_IDS,rest);}
+  S.view=known(['dashboard','inspections','inspection','report','templates','actions','new'],v)||'dashboard';
+}
+window.addEventListener('hashchange',function(){fromHash();go(S.view);});
+fromHash();
+render();
+})();
+</script>
+</body>
+</html>
