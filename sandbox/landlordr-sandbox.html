@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANDLORDR Sandbox: Try Property Management With a Fake 18-Unit Portfolio</title>
+<meta name="description" content="Poke around a real LANDLORDR account for a fake 18-unit portfolio: tenants, leases, rent ledgers, maintenance and renewals. No card, no email, nothing saved.">
+<link rel="canonical" href="https://store.plainspokenfoundrynine.com/sandbox/landlordr-sandbox.html">
+<meta property="og:title" content="Poke around a real LANDLORDR. No card, no email, no setup.">
+<meta property="og:description" content="The live LANDLORDR app running a fake 18-unit portfolio across three buildings. Click anything. Nothing you do is saved.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://store.plainspokenfoundrynine.com/sandbox/landlordr-sandbox.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --paper:#ffffff; --oat:#f7f4f1; --rule:#e3dbd2; --rule-strong:#d1c6ba;
+    --ink:#1a120d; --body:#443931; --muted:#76695e; --faint:#a3978b;
+    --btn:#3b281d; --btn-hover:#2a1c14; --copper:#e07122; --copper-text:#a14c14;
+    --espresso:#211006;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--body); background:var(--oat); line-height:1.6; -webkit-font-smoothing:antialiased}
+  h1,h2,h3{color:var(--ink); font-weight:600; letter-spacing:-.03em}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 20px}
+  a{color:var(--copper-text); text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--copper); outline-offset:3px; border-radius:6px}
+
+  .pill{display:inline-block; background:var(--btn); color:#fff; border:none; border-radius:999px;
+    padding:14px 28px; font-size:1rem; font-weight:600; cursor:pointer; transition:background .15s ease}
+  .pill:hover{background:var(--btn-hover); text-decoration:none; color:#fff}
+  .pill.big{padding:17px 36px; font-size:1.1rem}
+  .pill.light{background:#fff; color:var(--ink)}
+  .pill.light:hover{background:var(--oat); color:var(--ink)}
+  .outline{display:inline-block; background:transparent; color:var(--ink); border:1px solid var(--rule-strong);
+    border-radius:999px; padding:13px 26px; font-size:1rem; font-weight:600}
+  .outline:hover{background:#fff; border-color:var(--btn); text-decoration:none}
+
+  header.nav{background:#fff; border-bottom:1px solid var(--rule); position:sticky; top:0; z-index:20}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; height:64px; gap:12px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1rem; color:var(--ink); white-space:nowrap}
+  .brand:hover{text-decoration:none}
+  .badge{background:var(--ink); color:#fff; border-radius:8px; padding:4px 8px; font-size:.72rem; font-weight:700; letter-spacing:.5px}
+  .nav-links{display:flex; align-items:center; gap:24px}
+  .nav-links a{color:var(--ink); font-weight:500; font-size:.95rem}
+  .nav-links .pill{padding:9px 18px; font-size:.9rem; color:#fff}
+  @media(max-width:760px){ .nav-links a:not(.pill){display:none} .brand .full{display:none} }
+
+  .hero{background:var(--espresso); color:#e9e1d8; padding:76px 0 64px; text-align:center}
+  .hero .kicker{display:inline-block; color:var(--copper); font-weight:600; font-size:.82rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:16px}
+  .hero h1{color:#fff; font-size:3rem; line-height:1.08; margin:0 auto 20px; max-width:820px}
+  .hero p.sub{font-size:1.18rem; color:#d8cdc1; max-width:700px; margin:0 auto}
+  @media(max-width:720px){ .hero{padding:52px 0 46px} .hero h1{font-size:2.05rem} .hero p.sub{font-size:1.05rem} }
+
+  section{padding:60px 0}
+  .tour{max-width:760px; margin:0 auto}
+  .tour h2{font-size:1.75rem; margin:0 0 10px}
+  .tour .lead{font-size:1.1rem; margin:0 0 6px}
+  .tries{list-style:none; padding:0; margin:22px 0 34px; display:grid; gap:12px}
+  .tries li{background:var(--paper); border:1px solid var(--rule); border-radius:16px; padding:16px 18px 16px 52px; position:relative; font-size:1.03rem; color:var(--ink)}
+  .tries li::before{content:counter(t); counter-increment:t; position:absolute; left:16px; top:15px; width:24px; height:24px; border-radius:999px;
+    background:var(--oat); border:1px solid var(--rule-strong); color:var(--copper-text); font-weight:700; font-size:.8rem; display:flex; align-items:center; justify-content:center}
+  .tries{counter-reset:t}
+  .tries a{color:var(--ink)}
+  .tries a:hover{color:var(--copper-text)}
+  .cta{text-align:center}
+  .cta .nostrings{margin-top:12px; color:var(--muted); font-size:.9rem; font-weight:500}
+
+  .straight{max-width:760px; margin:0 auto; display:grid; gap:14px}
+  .straight p{margin:0; background:var(--paper); border:1px solid var(--rule); border-left:3px solid var(--copper); border-radius:16px; padding:18px 22px; font-size:1.05rem; color:var(--ink)}
+
+  .closer{max-width:760px; margin:0 auto; background:var(--paper); border:1px solid var(--rule); border-top:3px solid var(--copper); border-radius:16px; padding:34px 32px}
+  .closer p{margin:0 0 16px; font-size:1.06rem}
+  .closer .btns{display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:22px 0 22px}
+  .closer .sig{font-weight:600; color:var(--ink); margin:0}
+  @media(max-width:560px){ .closer{padding:26px 20px} .closer .btns a{width:100%; text-align:center} }
+
+  .secondary{text-align:center; margin-top:28px; font-weight:600}
+
+  footer{background:var(--espresso); color:#c9bdb1; padding:44px 0}
+  footer a{color:#efe7de}
+  .foot-inner{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; font-size:.92rem}
+  footer .badge{background:#fff; color:var(--ink)}
+  .foot-trust b{color:#fff; font-weight:600}
+  .foot-links{display:flex; gap:18px; flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/"><span class="badge">PF9</span> <span class="full">Plainspoken Foundry Nine</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/#products">Products</a>
+      <a href="/for-landlords.html">For Landlords</a>
+      <a class="pill" href="/#products">Browse Apps</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="kicker">LANDLORDR sandbox</span>
+      <h1>Poke around a real LANDLORDR. No card, no email, no setup.</h1>
+      <p class="sub">This is the live account for Cedar &amp; Vine Properties, a fake 18-unit portfolio across three buildings, loaded with tenants, leases, rent history, and one unit that's perpetually behind on rent. Click anything. Nothing you do is saved.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="tour">
+        <h2>This isn't a video or a screenshot tour.</h2>
+        <p class="lead">It's the actual app, running sample data.</p>
+        <p class="lead">Try the things you'd actually do:</p>
+        <ul class="tries">
+          <li><a href="landlordr-sandbox-app.html#unit/2B">Open unit 2B and see why the rent ledger shows a partial payment.</a></li>
+          <li><a href="landlordr-sandbox-app.html#maintenance">Log a maintenance request for the water heater in building C.</a></li>
+          <li><a href="landlordr-sandbox-app.html#rentroll">Pull the rent roll for all 18 units in one click.</a></li>
+          <li><a href="landlordr-sandbox-app.html#renewals">Check which leases renew in the next 90 days.</a></li>
+        </ul>
+        <div class="cta">
+          <a class="pill big" href="landlordr-sandbox-app.html">Open the sandbox &rarr;</a>
+          <div class="nostrings">No card · No email · Nothing saved</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="straight">
+        <p>No demo video where everything goes perfectly. This is the app, with the kind of portfolio you actually run.</p>
+        <p>No sales call afterward. No email capture. Close the tab and you were never here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="closer">
+        <p>When you're ready for your own portfolio: LANDLORDR is $69/month flat, or $89/month with the TENANTLINK tenant portal as the Property Suite. 5 doors or 50, one price. Straight talk: for a small portfolio, Buildium may cost you less. Run your numbers on the <a href="/tools/per-door-calculator.html">per-door calculator</a>.</p>
+        <p>Start a 30-day free trial: load your real units, and if it's not right, cancel before day 30 and you're never charged.</p>
+        <div class="btns">
+          <a class="pill" href="/?product=PROPERTY_BUNDLE">Start a 30-day free trial</a>
+          <a class="outline" href="/?product=LANDLORDR">LANDLORDR only, $69/mo</a>
+        </div>
+        <p class="sig">— Mark</p>
+      </div>
+      <p class="secondary"><a href="/for-landlords.html#property-suite">See the Property Suite details</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div><span class="badge">PF9</span> &nbsp;Plainspoken Foundry Nine</div>
+    <div class="foot-trust"><b>Flat pricing</b> · <b>30-day free trial</b> · <b>Cancel anytime</b></div>
+    <div class="foot-links">
+      <a href="mailto:support@plainspokenfoundrynine.com">support@plainspokenfoundrynine.com</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

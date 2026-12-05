@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>FLOWTRACK Sandbox · Ridgeline Fabrication</title>
+<style>
+:root{
+  --paper:#ffffff; --oat:#f7f4f1; --line:#e3dbd2; --line-strong:#d1c6ba;
+  --ink:#1a120d; --body:#443931; --muted:#76695e; --faint:#a3978b;
+  --btn:#3b281d; --btn-hover:#2a1c14; --copper:#e07122; --copper-text:#a14c14;
+  --espresso:#211006; --good:#288a26; --warn:#e07122; --bad:#b42318; --you:#16a34a;
+  --good-bg:#eaf5e9; --warn-bg:#fdf0e5; --bad-bg:#fdecea;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--body);background:var(--oat);line-height:1.5;font-size:15px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--ink);font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:0}
+a{color:var(--copper-text)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sandbox banner */
+.sbx{background:var(--espresso);color:#e9e1d8;font-size:.82rem;padding:8px 16px;display:flex;gap:6px 16px;justify-content:center;align-items:center;flex-wrap:wrap;text-align:center}
+.sbx a{color:#f3b27f;font-weight:600;text-decoration:none;white-space:nowrap}
+.sbx a:hover{text-decoration:underline}
+
+/* app header */
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.top-inner{max-width:1400px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.badge{background:var(--ink);color:#fff;border-radius:8px;padding:4px 8px;font-size:.7rem;font-weight:800;letter-spacing:.5px;flex:none}
+.logo .app{font-weight:700;color:var(--ink);letter-spacing:.02em}
+.logo .co{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tab{background:none;border:1px solid transparent;border-radius:999px;padding:7px 13px;font-weight:600;font-size:.88rem;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tab:hover{color:var(--ink);background:var(--oat)}
+.tab[aria-current="page"]{background:var(--btn);color:#fff}
+.tab .ct{font-size:.72rem;background:var(--oat);color:var(--body);border-radius:999px;padding:1px 7px;font-weight:700}
+.tab[aria-current="page"] .ct{background:rgba(255,255,255,.18);color:#fff}
+.tab .ct.r{background:var(--bad);color:#fff}
+.clock{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.clock b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.tabs{margin-left:0;width:100%;order:3}.clock{margin-left:auto}}
+@media(max-width:420px){.logo .co{display:none}.tab{padding:6px 10px;font-size:.82rem}}
+
+main{max-width:1400px;margin:0 auto;padding:18px 16px 40px}
+.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.vhead h1{font-size:1.45rem}
+.vhead p{margin:3px 0 0;color:var(--muted);font-size:.9rem}
+
+.btn{background:var(--btn);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--btn-hover)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
+.btn.ghost:hover{background:var(--oat)}
+.btn.sm{padding:6px 11px;font-size:.8rem}
+.linkbtn{background:none;border:0;padding:0;color:var(--copper-text);font-weight:600;cursor:pointer;text-align:left}
+.linkbtn:hover{text-decoration:underline}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;display:block;width:100%}
+.kpi:hover{border-color:var(--line-strong)}
+.kpi .l{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.kpi .v{font-size:1.5rem;font-weight:600;color:var(--ink);letter-spacing:-.03em;line-height:1.2;margin-top:2px}
+.kpi .s{font-size:.8rem;color:var(--muted)}
+.kpi.bad{border-top:3px solid var(--bad)} .kpi.bad .v{color:var(--bad)}
+.kpi.warn{border-top:3px solid var(--copper)}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+/* toolbar */
+.toolbar{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--body)}
+.chip[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.field{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);font-weight:600}
+select,input[type=search]{font:inherit;font-size:.88rem;border:1px solid var(--line-strong);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)}
+input[type=search]{min-width:0;width:260px;max-width:100%}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,minmax(214px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.col{background:#efe9e3;border:1px solid var(--line);border-radius:16px;padding:10px;min-height:220px;scroll-snap-align:start;transition:background .12s,border-color .12s}
+.col.drop-ok{background:#e6f3e5;border:2px dashed var(--good)}
+.col.drop-no{background:#f6ebe9}
+.col-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 8px}
+.col-h h2{font-size:.95rem}
+.col-h .n{background:#fff;border:1px solid var(--line);border-radius:999px;font-size:.75rem;font-weight:700;padding:1px 8px;color:var(--ink)}
+.col-sub{font-size:.74rem;color:var(--muted);padding:0 4px 8px}
+.col-empty{font-size:.82rem;color:var(--faint);text-align:center;padding:18px 6px;border:1px dashed var(--line-strong);border-radius:12px}
+.jcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:9px;position:relative}
+.jcard[draggable="true"]{cursor:grab}
+.jcard.dragging{opacity:.5}
+.jcard.hot{box-shadow:inset 3px 0 0 var(--bad)}
+.jcard.you{border-top:3px solid var(--you)}
+.jc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jc-no{font-weight:700;color:var(--ink);font-size:.88rem}
+.jc-part{display:block;width:100%;font-size:.86rem;color:var(--ink);font-weight:500;margin:3px 0 1px;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.jc-part:hover{text-decoration:underline;color:var(--copper-text)}
+.jc-meta{font-size:.76rem;color:var(--muted)}
+.jc-row{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 8px}
+.jc-act{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.jc-act .nx{font-size:.72rem;color:var(--muted);text-align:right;line-height:1.2}
+.route{display:flex;gap:3px;margin-top:7px}
+.route i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.route i.d{background:var(--good)} .route i.c{background:var(--copper)}
+
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;font-weight:700;border-radius:999px;padding:2px 7px;letter-spacing:.02em;white-space:nowrap}
+.tag.hot{background:var(--bad);color:#fff}
+.tag.you{background:#dcfce7;color:#166534}
+.tag.ok{background:var(--good-bg);color:var(--good)}
+.tag.warn{background:var(--warn-bg);color:var(--copper-text)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.neutral{background:var(--oat);color:var(--body);border:1px solid var(--line)}
+.tag.shipped{background:var(--ink);color:#fff}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}
+
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:10px}
+
+/* cards & tables */
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel + .panel{margin-top:14px}
+.panel h2{font-size:1.05rem;margin-bottom:10px}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:#fbf9f7}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:#fbf8f5}
+tr.you td:first-child{box-shadow:inset 3px 0 0 var(--you)}
+td.num,th.num{text-align:right}
+.sortbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.sortbtn[aria-sort-active="true"]{color:var(--ink)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+
+/* risk math */
+.math{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;font-size:.86rem;align-items:baseline}
+.math .k{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.math .x{color:var(--body)}
+.math .t{font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.math .res{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;margin-top:2px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.math .res.bad{color:var(--bad)} .math .res.ok{color:var(--good)}
+@media(max-width:560px){.math{grid-template-columns:1fr auto}.math .k{grid-column:1/-1}}
+
+.callout{background:var(--bad-bg);border:1px solid #f3c4bf;border-left:4px solid var(--bad);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.callout h2{font-size:1.02rem;color:var(--bad);margin-bottom:6px}
+.callout p{margin:0 0 10px;font-size:.9rem}
+.wk{display:grid;gap:12px}
+.wkrow{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:minmax(200px,1fr) minmax(280px,1.4fr);gap:12px 22px}
+.wkrow.risk{border-left:4px solid var(--bad)}
+.wkrow.ok{border-left:4px solid var(--good)}
+.wkrow.shipped{border-left:4px solid var(--ink)}
+.wkrow.you{border-top:3px solid var(--you)}
+.wkrow h3{font-size:1rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wkrow .sub{font-size:.84rem;color:var(--muted);margin:2px 0 8px}
+@media(max-width:760px){.wkrow{grid-template-columns:1fr}}
+.stds{font-size:.8rem;color:var(--muted);margin-top:12px}
+
+/* throughput */
+.tp-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+@media(max-width:900px){.tp-grid{grid-template-columns:1fr}}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;font-size:.85rem}
+.bar .nm{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{background:var(--oat);border-radius:8px;height:22px;overflow:hidden;display:flex}
+.bar .f{background:var(--btn);height:100%;transition:width .3s}
+.bar .fy{background:var(--you);height:100%;transition:width .3s}
+.bar .vl{text-align:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.log{list-style:none;margin:0;padding:0;font-size:.84rem}
+.log li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+.log li:last-child{border-bottom:0}
+.log .tm{color:var(--muted);width:66px;flex:none;font-variant-numeric:tabular-nums}
+.log .what{flex:1;min-width:0}
+.summary{display:flex;gap:10px 24px;flex-wrap:wrap;margin-bottom:12px}
+.summary div{font-size:.8rem;color:var(--muted)}
+.summary b{display:block;font-size:1.35rem;color:var(--ink);letter-spacing:-.03em;font-weight:600}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(26,18,13,.38);z-index:50;opacity:0;pointer-events:none;transition:opacity .15s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:#fff;z-index:60;transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.drawer{visibility:hidden;transition:transform .2s ease,visibility .2s}
+.drawer.on{transform:none;visibility:visible}
+.dr-h{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dr-h h2{font-size:1.2rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dr-h p{margin:3px 0 0;color:var(--muted);font-size:.88rem}
+.xbtn{background:var(--oat);border:1px solid var(--line);border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:1.1rem;line-height:1;flex:none}
+.dr-b{padding:16px 18px;overflow-y:auto;flex:1}
+.dr-b h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin:18px 0 8px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:.86rem}
+.facts div span{display:block;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.facts div b{color:var(--ink);font-weight:600}
+.note{background:var(--warn-bg);border:1px solid #f4d2b6;border-radius:10px;padding:9px 12px;font-size:.86rem;margin-top:12px;color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{position:relative;padding:0 0 14px 26px}
+.tl li:before{content:"";position:absolute;left:7px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.tl li:last-child:before{display:none}
+.tl .pt{position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;border:2px solid var(--line-strong);background:#fff}
+.tl li.d .pt{background:var(--good);border-color:var(--good)}
+.tl li.c .pt{background:var(--copper);border-color:var(--copper)}
+.tl .nm{font-weight:600;color:var(--ink);font-size:.9rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tl .dt{font-size:.8rem;color:var(--muted)}
+.dr-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:.88rem;z-index:80;opacity:0;transition:.2s;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(26,18,13,.2)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+.foot{max-width:1400px;margin:0 auto;padding:18px 16px 30px;font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.foot b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="sbx" role="note">
+  <span>Sandbox · No card · No email · Nothing saved — your changes vanish when you close the tab</span>
+  <a href="/?product=FLOWTRACK">FLOWTRACK is $69/mo flat →</a>
+</div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">
+      <span class="badge">PF9</span>
+      <span class="app">FLOWTRACK</span>
+      <span class="co">Ridgeline Fabrication</span>
+    </div>
+    <nav class="tabs" aria-label="Views" id="tabs"></nav>
+    <div class="clock" id="clock"></div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<div class="foot">
+  <span><b>Flat pricing · 30-day free trial · Cancel anytime</b></span>
+  <span><a href="flowtrack-sandbox.html">About this sandbox</a> · <a href="/">PF9 store</a> · <button class="linkbtn" id="resetBtn" type="button">Reset sandbox</button></span>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle" aria-hidden="true"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- shop setup ---------- */
+var WC = [
+  {id:"saw",    name:"Saw",          std:2},
+  {id:"cnc",    name:"CNC",          std:6},
+  {id:"brake",  name:"Press Brake",  std:4},
+  {id:"weld",   name:"Weld",         std:10},
+  {id:"powder", name:"Powder Coat",  std:12},
+  {id:"ship",   name:"Final/Ship",   std:2}
+];
+var WCM = {}; WC.forEach(function(w,i){ w.i=i; WCM[w.id]=w; });
+var SHIFT_START = 7, SHIFT_END = 15.5, SHIFT_HRS = 8; // 7:00 AM to 3:30 PM, 30 min lunch
+
+/* ---------- seed (all dates relative to today) ----------
+   enter: {d:dayOffset,h,m} or {ago:hoursAgo}
+   shipWd: ship date in working days from today (always lands on a weekday) */
+var SEED = [
+  {no:"J-2207", part:"Mounting Bracket, 7 ga",        qty:240, cust:"Bluestem Ag Equipment",     route:["saw","brake","powder","ship"],            at:"ship",   enter:{ago:2.4}, shipWd:1},
+  {no:"J-2208", part:"Control Panel Enclosure, 16 ga", qty:36,  cust:"Northfork Controls",        route:["cnc","brake","weld","powder","ship"],     at:"cnc",    enter:{ago:3.1}, shipWd:8},
+  {no:"J-2209", part:"Conveyor Guard Panel",          qty:80,  cust:"Prairie Line Conveyors",    route:["cnc","brake","powder","ship"],            at:"powder", enter:{d:-1,h:13,m:15}, shipWd:3},
+  {no:"J-2210", part:"Equipment Skid Frame",          qty:6,   cust:"Ironwood Pump & Supply",    route:["saw","cnc","weld","powder","ship"],       at:"saw",    enter:{ago:1.2}, shipWd:12},
+  {no:"J-2211", part:"Battery Tray, 11 ga",           qty:120, cust:"Clearwater Fleet Services", route:["saw","cnc","brake","weld","ship"],        at:"weld",   enter:{d:-1,h:10,m:5}, shipWd:4},
+  {no:"J-2212", part:"Hydraulic Tank Mount",          qty:48,  cust:"Bluestem Ag Equipment",     route:["saw","cnc","weld","powder","ship"],       at:"cnc",    enter:{d:-1,h:8,m:30}, shipWd:9},
+  {no:"J-2213", part:"Handrail Section, 42 in.",      qty:24,  cust:"Summit Building Supply",    route:["saw","weld","powder","ship"],             at:"powder", enter:{ago:1.8}, shipWd:4},
+  {no:"J-2214", part:"Trailer Tongue Frame",          qty:12,  cust:"Redline Trailer Co.",       route:["saw","cnc","weld","powder","ship"],       at:"weld",   enter:{d:-4,h:9,m:40}, shipWd:7, note:"On hold at Weld: waiting on fixture rework. Nobody has touched it since it arrived."},
+  {no:"J-2215", part:"Electrical Box Cover",          qty:400, cust:"Northfork Controls",        route:["cnc","brake","powder","ship"],            at:"brake",  enter:{ago:1.5}, shipWd:6},
+  {no:"J-2216", part:"Pump Base Plate Assembly",      qty:18,  cust:"Ironwood Pump & Supply",    route:["saw","cnc","brake","weld","powder","ship"], at:"brake", enter:{ago:0.8}, shipWd:2, hot:true, note:"Hot job. Customer line is down waiting on these. Promised ship date is firm."},
+  {no:"J-2217", part:"Gusset Plate, 3/8 in.",         qty:600, cust:"Prairie Line Conveyors",    route:["saw","cnc","ship"],                       at:"saw",    enter:{d:-1,h:14,m:10}, shipWd:10},
+  {no:"J-2218", part:"Access Door Panel",             qty:64,  cust:"Summit Building Supply",    route:["cnc","brake","weld","powder","ship"],     at:"cnc",    enter:{ago:0.5}, shipWd:14}
+];
+// typical full-shift completions per work center, scaled by how far into the shift we are
+var TP_FULL = {saw:14, cnc:11, brake:12, weld:7, powder:9, ship:6};
+var TP_MIN  = {saw:3,  cnc:2,  brake:2,  weld:1, powder:2, ship:1};
+var PCS = [120,48,36,240,18,64,400,12,80,24,150,96,30,60];
+var POOL = ["J-2189","J-2191","J-2192","J-2194","J-2195","J-2197","J-2198","J-2199","J-2200","J-2201","J-2202","J-2203","J-2204","J-2205","J-2206"];
+var STEP_DUR = [16,22,19,26,21,18]; // calendar hours spent at earlier steps (history)
+
+/* ---------- time helpers ---------- */
+function now(){ return new Date(); }
+function midnight(d){ var x=new Date(d); x.setHours(0,0,0,0); return x; }
+function dayAt(off,h,m){ var d=midnight(now()); d.setDate(d.getDate()+off); d.setHours(h||0,m||0,0,0); return d; }
+function addWorkdays(n){ var d=midnight(now()); var c=0; while(c<n){ d.setDate(d.getDate()+1); var w=d.getDay(); if(w!==0&&w!==6) c++; } d.setHours(15,30,0,0); return d; }
+function dayOffset(d){ return Math.round((midnight(d)-midnight(now()))/864e5); }
+function nowH(){ var n=now(); return n.getHours()+n.getMinutes()/60; }
+// "N hours ago" seeds count back from the end of the shift once the shift is over
+function anchor(){ return nowH()>SHIFT_END ? dayAt(0,15,30) : now(); }
+function hoursLeftToday(){ return Math.max(0, Math.min(SHIFT_HRS, SHIFT_END-nowH())); }
+var DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDay(d){ return DOW[d.getDay()]+" "+MON[d.getMonth()]+" "+d.getDate(); }
+function fmtTime(d){ var h=d.getHours(), m=d.getMinutes(); var ap=h<12?"AM":"PM"; h=h%12||12; return h+":"+(m<10?"0":"")+m+" "+ap; }
+function fmtWhen(d){ var o=dayOffset(d); var t=fmtTime(d); if(o===0) return "Today "+t; if(o===-1) return "Yesterday "+t; return fmtDay(d)+" "+t; }
+function relDay(d){ var o=dayOffset(d); if(o===0) return "today"; if(o===1) return "tomorrow"; if(o<0) return (-o)+" days ago"; return "in "+o+" days"; }
+function fmtDur(ms){ var mins=Math.max(0,Math.round(ms/6e4)); if(mins<60) return mins+"m"; var h=Math.floor(mins/60), m=mins%60; if(h<24) return h+"h "+m+"m"; var dd=Math.floor(h/24); return dd+"d "+(h%24)+"h"; }
+function h1(x){ return (Math.round(x*10)/10).toFixed(1); }
+function hs(x){ return (x%1===0? String(x) : h1(x))+"h"; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+/* ---------- state ---------- */
+var S;
+function seed(){
+  var jobs = SEED.map(function(s,idx){
+    var entered = s.enter.ago!=null ? new Date(anchor().getTime()-s.enter.ago*36e5) : dayAt(s.enter.d,s.enter.h,s.enter.m);
+    var ci = s.route.indexOf(s.at);
+    var hist = []; var t = entered;
+    for(var k=ci-1;k>=0;k--){
+      var dur = STEP_DUR[(idx+k)%STEP_DUR.length]*36e5;
+      var inn = new Date(t.getTime()-dur);
+      hist.unshift({wc:s.route[k], inAt:inn, outAt:t});
+      t = inn;
+    }
+    return {no:s.no, part:s.part, qty:s.qty, cust:s.cust, route:s.route.slice(), ci:ci, enteredAt:entered,
+            hist:hist, released:t, shipDate:addWorkdays(s.shipWd), shipWd:s.shipWd, hot:!!s.hot, note:s.note||"",
+            you:false, shipped:false, shippedAt:null};
+  });
+  // today's throughput: shift-scaled synthetic completions + real prior-step completions from today
+  var start = dayAt(0,SHIFT_START,0); var n0 = anchor();
+  if(n0 - start < 75*6e4) start = new Date(n0.getTime()-75*6e4);
+  var f = Math.max(0, Math.min(1, (nowH()-SHIFT_START)/(SHIFT_END-SHIFT_START)));
+  var tp = {}, log = [];
+  WC.forEach(function(w){
+    var n = Math.max(TP_MIN[w.id], Math.round(TP_FULL[w.id]*f));
+    tp[w.id] = {steps:0, pcs:0, you:0, youPcs:0};
+    for(var i=0;i<n;i++){
+      var p = PCS[(i*3+w.i*5)%PCS.length];
+      var at = new Date(start.getTime() + (i+0.5)/(n+0.6)*(n0-start) - w.i*4*6e4);
+      tp[w.id].steps++; tp[w.id].pcs += p;
+      log.push({wc:w.id, job:POOL[(i*7+w.i*3)%POOL.length], pcs:p, at:at, you:false});
+    }
+  });
+  jobs.forEach(function(j){
+    var last = j.hist[j.hist.length-1];
+    if(last && dayOffset(last.outAt)===0){ tp[last.wc].steps++; tp[last.wc].pcs += j.qty; log.push({wc:last.wc, job:j.no, pcs:j.qty, at:last.outAt, you:false}); }
+  });
+  S = {jobs:jobs, tp:tp, log:log, view:S?S.view:"board", boardFilter:"all", boardSort:"dwell",
+       q:"", jobWc:"all", jobStatus:"all", jobSort:{k:"dwell",dir:-1}, openNo:null, moves:0};
+}
+
+/* ---------- derived ---------- */
+function job(no){ for(var i=0;i<S.jobs.length;i++) if(S.jobs[i].no===no) return S.jobs[i]; return null; }
+function curWc(j){ return j.shipped? null : j.route[j.ci]; }
+function nextWc(j){ return j.ci+1<j.route.length ? j.route[j.ci+1] : null; }
+function dwellMs(j){ return now()-j.enteredAt; }
+function dwellCls(j){ var h=dwellMs(j)/36e5; return h>=48?"bad":h>=24?"warn":"neutral"; }
+function risk(j){
+  if(j.shipped) return {status:"shipped"};
+  var parts = j.route.slice(j.ci).map(function(id){ return {id:id, name:WCM[id].name, h:WCM[id].std}; });
+  var need = parts.reduce(function(a,p){return a+p.h;},0);
+  var today = hoursLeftToday();
+  var have = today + j.shipWd*SHIFT_HRS;
+  var slack = have-need;
+  return {status: slack<0?"risk":"ok", parts:parts, need:need, today:today, wd:j.shipWd, have:have, slack:slack};
+}
+function shipsThisWeek(j){ var o=dayOffset(j.shipDate); return o>=0 && o<=7; }
+function weekJobs(){ return S.jobs.filter(shipsThisWeek).sort(function(a,b){ return a.shipDate-b.shipDate || (a.no<b.no?-1:1); }); }
+function atRiskJobs(){ return S.jobs.filter(function(j){ return risk(j).status==="risk"; }); }
+function active(){ return S.jobs.filter(function(j){return !j.shipped;}); }
+function longest(){ var a=active().slice().sort(function(x,y){return dwellMs(y)-dwellMs(x);}); return a[0]; }
+
+function dwellTag(j){
+  if(j.shipped) return '<span class="tag shipped">Shipped</span>';
+  var c = dwellCls(j);
+  return '<span class="tag '+c+'" title="Time at '+esc(WCM[curWc(j)].name)+'"><span class="dot"></span>'+fmtDur(dwellMs(j))+' here</span>';
+}
+function riskTag(j){
+  var r = risk(j);
+  if(r.status==="shipped") return '<span class="tag shipped">Shipped</span>';
+  if(r.status==="risk") return '<span class="tag bad">At risk · short '+h1(-r.slack)+'h</span>';
+  return '<span class="tag ok">On track</span>';
+}
+function shipTag(j){
+  var d=j.shipDate, o=dayOffset(d);
+  var c = j.shipped? "neutral" : risk(j).status==="risk" ? "bad" : o<=7 ? "neutral" : "neutral";
+  return '<span class="tag '+c+'">Ships '+(o===0?"today":o===1?"tomorrow":fmtDay(d))+'</span>';
+}
+
+/* ---------- moving work ---------- */
+function moveNext(no, fromDrag){
+  var j = job(no); if(!j || j.shipped) return;
+  var from = curWc(j), to = nextWc(j), t = now();
+  var before = risk(j).status;
+  j.hist.push({wc:from, inAt:j.enteredAt, outAt:t, you:true});
+  S.tp[from].steps++; S.tp[from].pcs += j.qty; S.tp[from].you++; S.tp[from].youPcs += j.qty;
+  S.log.push({wc:from, job:j.no, pcs:j.qty, at:t, you:true});
+  j.you = true; S.moves++;
+  if(to){ j.ci++; j.enteredAt = t; }
+  else { j.shipped = true; j.shippedAt = t; }
+  var after = risk(j).status;
+  var msg = to ? j.no+" moved to "+WCM[to].name+". Board, throughput and ship math updated."
+               : j.no+" shipped. Final/Ship throughput updated.";
+  if(before==="risk" && after==="ok") msg += " "+j.no+" is now on track.";
+  toast(msg);
+  render();
+  if(S.openNo===no) renderDrawer();
+}
+
+/* ---------- views ---------- */
+var VIEWS = [
+  {id:"board", label:"Board"},
+  {id:"week",  label:"Ships this week"},
+  {id:"tp",    label:"Throughput"},
+  {id:"jobs",  label:"Jobs"}
+];
+function renderTabs(){
+  var wk = weekJobs(), rk = wk.filter(function(j){return risk(j).status==="risk";}).length;
+  var html = VIEWS.map(function(v){
+    var ct = "";
+    if(v.id==="board") ct = '<span class="ct">'+active().length+'</span>';
+    if(v.id==="week") ct = '<span class="ct">'+wk.length+'</span>'+(rk?'<span class="ct r" title="At risk">'+rk+' at risk</span>':'');
+    if(v.id==="jobs") ct = '<span class="ct">'+S.jobs.length+'</span>';
+    return '<button class="tab" type="button" data-view="'+v.id+'"'+(S.view===v.id?' aria-current="page"':'')+'>'+v.label+ct+'</button>';
+  }).join("");
+  document.getElementById("tabs").innerHTML = html;
+  var n = now(), left = hoursLeftToday();
+  document.getElementById("clock").innerHTML = '<b>'+fmtDay(n)+' · '+fmtTime(n)+'</b> · 1st shift, '+h1(left)+'h left';
+}
+
+function renderBoard(){
+  var lg = longest(), ar = atRiskJobs(), wk = weekJobs();
+  var tpSteps = WC.reduce(function(a,w){return a+S.tp[w.id].steps;},0);
+  var h = '<div class="vhead"><div><h1>Production board</h1><p>Every active job, at the work center it\'s sitting at right now. Move a job when the step is done.</p></div></div>';
+  h += '<div class="kpis">'+
+    '<button class="kpi" type="button" data-go="jobs"><div class="l">Active jobs</div><div class="v">'+active().length+'</div><div class="s">across 6 work centers</div></button>'+
+    '<button class="kpi'+(lg&&dwellCls(lg)==="bad"?" bad":"")+'" type="button" data-open="'+(lg?lg.no:"")+'"><div class="l">Longest dwell</div><div class="v">'+(lg?fmtDur(dwellMs(lg)):"-")+'</div><div class="s">'+(lg?esc(lg.no)+' at '+WCM[curWc(lg)].name:"")+'</div></button>'+
+    '<button class="kpi'+(ar.length?" bad":"")+'" type="button" data-go="week"><div class="l">At risk to ship</div><div class="v">'+ar.length+'</div><div class="s">'+(ar.length?ar.map(function(j){return j.no;}).join(", ")+' · see the math':'everything on track')+'</div></button>'+
+    '<button class="kpi" type="button" data-go="tp"><div class="l">Steps done today</div><div class="v">'+tpSteps+'</div><div class="s">see it by work center</div></button>'+
+  '</div>';
+  var F = [["all","All"],["hot","Hot"],["risk","At risk"],["week","Ships this week"],["dwell","Dwell over 1 day"]];
+  h += '<div class="toolbar"><div class="chips" role="group" aria-label="Filter cards">'+F.map(function(f){
+      return '<button class="chip" type="button" data-bf="'+f[0]+'" aria-pressed="'+(S.boardFilter===f[0])+'">'+f[1]+'</button>';
+    }).join("")+'</div>'+
+    '<label class="field" for="bsort">Sort cards <select id="bsort"><option value="dwell"'+(S.boardSort==="dwell"?" selected":"")+'>Longest dwell first</option><option value="ship"'+(S.boardSort==="ship"?" selected":"")+'>Ship date</option><option value="job"'+(S.boardSort==="job"?" selected":"")+'>Job number</option></select></label></div>';
+  h += '<div class="board" id="board">';
+  WC.forEach(function(w){
+    var all = active().filter(function(j){return curWc(j)===w.id;});
+    var list = all.filter(boardMatch).sort(boardCmp);
+    var shippedToday = w.id==="ship" ? S.jobs.filter(function(j){return j.shipped;}).length : 0;
+    var stuck = all.filter(function(j){return dwellCls(j)==="bad";}).length;
+    h += '<section class="col" data-wc="'+w.id+'" aria-labelledby="col-'+w.id+'"><div class="col-h"><h2 id="col-'+w.id+'">'+w.name+'</h2><span class="n" aria-label="'+all.length+' jobs">'+all.length+'</span></div>';
+    h += '<div class="col-sub">Std '+w.std+'h per job'+(stuck?' · <span style="color:var(--bad);font-weight:700">'+stuck+' stuck</span>':'')+(shippedToday?' · '+shippedToday+' shipped by you':'')+'</div>';
+    if(!list.length) h += '<div class="col-empty">'+(all.length?'No cards match this filter.':'Nothing waiting here.')+'</div>';
+    list.forEach(function(j){ h += card(j); });
+    h += '</section>';
+  });
+  h += '</div>';
+  h += '<div class="legend"><span><span class="tag neutral"><span class="dot"></span>under 1 day</span></span><span><span class="tag warn"><span class="dot"></span>1 to 2 days</span></span><span><span class="tag bad"><span class="dot"></span>over 2 days, stuck</span></span><span>Drag a card onto its next work center, or use the button.</span></div>';
+  return h;
+}
+function boardMatch(j){
+  switch(S.boardFilter){
+    case "hot": return j.hot;
+    case "risk": return risk(j).status==="risk";
+    case "week": return shipsThisWeek(j);
+    case "dwell": return dwellMs(j) >= 24*36e5;
+  } return true;
+}
+function boardCmp(a,b){
+  if(S.boardSort==="ship") return a.shipDate-b.shipDate;
+  if(S.boardSort==="job") return a.no<b.no?-1:1;
+  return dwellMs(b)-dwellMs(a);
+}
+function routeBar(j){
+  return '<div class="route" aria-hidden="true">'+j.route.map(function(id,i){ return '<i class="'+(j.shipped||i<j.ci?"d":i===j.ci?"c":"")+'" title="'+WCM[id].name+'"></i>'; }).join("")+'</div>';
+}
+function card(j){
+  var nx = nextWc(j);
+  return '<article class="jcard'+(j.hot?" hot":"")+(j.you?" you":"")+'" draggable="true" data-no="'+j.no+'">'+
+    '<div class="jc-top"><span class="jc-no">'+j.no+'</span>'+(j.hot?'<span class="tag hot">HOT</span>':'')+(j.you?'<span class="tag you">You moved this</span>':'')+'</div>'+
+    '<button class="jc-part" type="button" data-open="'+j.no+'" aria-label="Open details for '+j.no+', '+esc(j.part)+'">'+esc(j.part)+'</button>'+
+    '<div class="jc-meta">'+esc(j.cust)+' · '+j.qty+' pcs</div>'+
+    routeBar(j)+
+    '<div class="jc-row">'+dwellTag(j)+shipTag(j)+(risk(j).status==="risk"?riskTag(j):'')+'</div>'+
+    '<div class="jc-act"><button class="btn sm" type="button" data-move="'+j.no+'" aria-label="'+(nx?'Move '+j.no+' to '+WCM[nx].name:'Mark '+j.no+' shipped')+'">'+(nx?'Move to next →':'Mark shipped ✓')+'</button>'+
+    '<span class="nx">'+(nx?'Next: '+WCM[nx].name:'Last step')+'</span></div>'+
+  '</article>';
+}
+
+function mathBlock(j){
+  var r = risk(j);
+  if(r.status==="shipped") return '<p style="margin:0;color:var(--good);font-weight:600">Shipped '+fmtWhen(j.shippedAt)+'.</p>';
+  return '<div class="math">'+
+    '<span class="k">Needs</span><span class="x">'+r.parts.map(function(p,i){return p.name+' '+p.h+'h'+(i===0?' (current)':'');}).join(' + ')+'</span><span class="t">'+h1(r.need)+'h</span>'+
+    '<span class="k">Has</span><span class="x">'+h1(r.today)+'h left in today\'s shift + '+r.wd+' workday'+(r.wd===1?'':'s')+' × '+SHIFT_HRS+'h until '+fmtDay(j.shipDate)+'</span><span class="t">'+h1(r.have)+'h</span>'+
+    '<div class="res '+(r.status==="risk"?"bad":"ok")+'"><span>'+(r.status==="risk"?'Short '+h1(-r.slack)+'h, will miss '+fmtDay(j.shipDate):h1(r.slack)+'h to spare')+'</span><span>'+(r.status==="risk"?'At risk':'On track')+'</span></div>'+
+  '</div>';
+}
+
+function renderWeek(){
+  var wk = weekJobs(), rk = wk.filter(function(j){return risk(j).status==="risk";});
+  var h = '<div class="vhead"><div><h1>Ships this week</h1><p>'+wk.length+' orders due in the next 7 days · '+(rk.length?'<b style="color:var(--bad)">'+rk.length+' at risk</b>':'all on track')+'. Each one shows the math: remaining routing hours against working hours left before it ships.</p></div></div>';
+  if(rk.length){
+    var j = rk[0];
+    h += '<div class="callout"><h2>'+j.no+' won\'t make '+fmtDay(j.shipDate)+' at the current pace</h2><p>'+esc(j.part)+' for '+esc(j.cust)+'. It still has '+risk(j).parts.length+' routing steps left and not enough shift hours to finish them. Expedite, add overtime, or call the customer today.</p><button class="btn sm" type="button" data-open="'+j.no+'">Open '+j.no+'</button></div>';
+  }
+  if(!wk.length) h += '<div class="panel empty"><b>Nothing ships in the next 7 days.</b>Check the Jobs view for later ship dates.</div>';
+  h += '<div class="wk">';
+  wk.slice().sort(function(a,b){ var ra=risk(a).status==="risk"?0:1, rb=risk(b).status==="risk"?0:1; return ra-rb || a.shipDate-b.shipDate; }).forEach(function(j){
+    var r = risk(j);
+    h += '<article class="wkrow '+(r.status==="risk"?"risk":r.status==="shipped"?"shipped":"ok")+(j.you?" you":"")+'">'+
+      '<div><h3>'+j.no+(j.hot?' <span class="tag hot">HOT</span>':'')+' '+riskTag(j)+(j.you?' <span class="tag you">You moved this</span>':'')+'</h3>'+
+      '<div class="sub">'+esc(j.part)+' · '+j.qty+' pcs · '+esc(j.cust)+'</div>'+
+      '<div class="jc-row" style="margin:0 0 8px">'+shipTag(j)+'<span class="tag neutral">'+(j.shipped?'Done':'At '+WCM[curWc(j)].name)+'</span>'+(j.shipped?'':dwellTag(j))+'</div>'+
+      '<button class="linkbtn" type="button" data-open="'+j.no+'">Routing and details →</button></div>'+
+      '<div>'+mathBlock(j)+'</div>'+
+    '</article>';
+  });
+  h += '</div>';
+  h += '<p class="stds">Shop standard hours per job step (setup, run and queue): '+WC.map(function(w){return w.name+' '+w.std+'h';}).join(' · ')+'. Shift: 7:00 AM to 3:30 PM, '+SHIFT_HRS+' working hours, Monday to Friday. A job is at risk when the hours it still needs are more than the hours left before its ship date.</p>';
+  return h;
+}
+
+function renderTp(){
+  var tot={steps:0,pcs:0,hrs:0,you:0};
+  WC.forEach(function(w){ var t=S.tp[w.id]; tot.steps+=t.steps; tot.pcs+=t.pcs; tot.hrs+=t.steps*w.std; tot.you+=t.you; });
+  var max = Math.max.apply(null, WC.map(function(w){return S.tp[w.id].steps;}));
+  var h = '<div class="vhead"><div><h1>Today\'s throughput</h1><p>Job steps completed at each work center today, as of '+fmtTime(now())+'. First shift runs 7:00 AM to 3:30 PM.</p></div></div>';
+  h += '<div class="summary"><div><b>'+tot.steps+'</b>steps completed</div><div><b>'+tot.pcs.toLocaleString()+'</b>pieces moved</div><div><b>'+tot.hrs+'h</b>standard hours earned</div>'+(tot.you?'<div><b style="color:var(--you)">+'+tot.you+'</b>moved by you</div>':'')+'</div>';
+  h += '<div class="tp-grid"><div class="panel"><h2>Steps completed by work center</h2><div class="bars" role="img" aria-label="Bar chart of steps completed today by work center">';
+  WC.forEach(function(w){
+    var t=S.tp[w.id], base=t.steps-t.you;
+    h += '<div class="bar"><span class="nm">'+w.name+'</span><span class="tr"><span class="f" style="width:'+(base/max*100)+'%"></span><span class="fy" style="width:'+(t.you/max*100)+'%"></span></span><span class="vl">'+t.steps+'</span></div>';
+  });
+  h += '</div><div class="legend"><span><span class="tag neutral" style="background:var(--btn);color:#fff">&nbsp;</span> shop floor</span><span><span class="tag you">&nbsp;</span> moved by you</span></div></div>';
+  // log
+  var lg = S.log.slice().sort(function(a,b){return b.at-a.at;}).slice(0,10);
+  h += '<div class="panel"><h2>Latest completions</h2><ul class="log">'+lg.map(function(e){
+      return '<li><span class="tm">'+fmtTime(e.at)+'</span><span class="what"><b style="color:var(--ink)">'+e.job+'</b> left '+WCM[e.wc].name+' · '+e.pcs+' pcs</span>'+(e.you?'<span class="tag you">You</span>':'')+'</li>';
+    }).join("")+'</ul></div></div>';
+  h += '<div class="panel" style="margin-top:14px"><h2>By work center</h2><div class="tscroll"><table><thead><tr><th>Work center</th><th class="num">Steps done</th><th class="num">Pieces</th><th class="num">Std hrs earned</th><th class="num">In queue now</th><th class="num">By you</th></tr></thead><tbody>';
+  WC.forEach(function(w){
+    var t=S.tp[w.id]; var q=active().filter(function(j){return curWc(j)===w.id;}).length;
+    h += '<tr'+(t.you?' class="you"':'')+'><td><b style="color:var(--ink)">'+w.name+'</b></td><td class="num">'+t.steps+'</td><td class="num">'+t.pcs.toLocaleString()+'</td><td class="num">'+(t.steps*w.std)+'</td><td class="num">'+q+'</td><td class="num">'+(t.you?'<span class="tag you">+'+t.you+'</span>':'-')+'</td></tr>';
+  });
+  h += '<tr><td><b style="color:var(--ink)">Total</b></td><td class="num"><b>'+tot.steps+'</b></td><td class="num"><b>'+tot.pcs.toLocaleString()+'</b></td><td class="num"><b>'+tot.hrs+'</b></td><td class="num"><b>'+active().length+'</b></td><td class="num">'+(tot.you?'<b>+'+tot.you+'</b>':'-')+'</td></tr>';
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+function jobsList(){
+  var q = S.q.trim().toLowerCase();
+  var list = S.jobs.filter(function(j){
+    if(S.jobWc!=="all"){ if(S.jobWc==="shipped"){ if(!j.shipped) return false; } else if(curWc(j)!==S.jobWc) return false; }
+    if(S.jobStatus==="risk" && risk(j).status!=="risk") return false;
+    if(S.jobStatus==="hot" && !j.hot) return false;
+    if(S.jobStatus==="week" && !shipsThisWeek(j)) return false;
+    if(S.jobStatus==="stuck" && (j.shipped || dwellMs(j)<48*36e5)) return false;
+    if(!q) return true;
+    var hay = [j.no,j.part,j.cust,j.shipped?"shipped":WCM[curWc(j)].name].join(" ").toLowerCase();
+    return hay.indexOf(q)>=0;
+  });
+  var k=S.jobSort.k, d=S.jobSort.dir;
+  list.sort(function(a,b){
+    var va,vb;
+    if(k==="dwell"){ va=a.shipped?-1:dwellMs(a); vb=b.shipped?-1:dwellMs(b); }
+    else if(k==="ship"){ va=+a.shipDate; vb=+b.shipDate; }
+    else if(k==="qty"){ va=a.qty; vb=b.qty; }
+    else if(k==="wc"){ va=a.shipped?9:a.ci>=0?WCM[curWc(a)].i:9; vb=b.shipped?9:WCM[curWc(b)].i; }
+    else { va=a.no; vb=b.no; }
+    return (va<vb?-1:va>vb?1:0)*d;
+  });
+  return list;
+}
+function sortTh(k,label,num){
+  var on = S.jobSort.k===k; var arrow = on ? (S.jobSort.dir<0?" ↓":" ↑") : "";
+  return '<th'+(num?' class="num"':'')+(on?' aria-sort="'+(S.jobSort.dir<0?"descending":"ascending")+'"':'')+'><button class="sortbtn" type="button" data-sort="'+k+'">'+label+arrow+'</button></th>';
+}
+function renderJobs(){
+  var h = '<div class="vhead"><div><h1>Jobs</h1><p>All open work orders. Click a column to sort; click a row for routing and dwell per step.</p></div></div>';
+  h += '<div class="toolbar">'+
+    '<label class="sr" for="jq">Search jobs</label><input type="search" id="jq" placeholder="Search job, part, customer, work center" value="'+esc(S.q)+'" autocomplete="off">'+
+    '<label class="field" for="jwc">Work center <select id="jwc"><option value="all">All</option>'+WC.map(function(w){return '<option value="'+w.id+'"'+(S.jobWc===w.id?" selected":"")+'>'+w.name+'</option>';}).join("")+'<option value="shipped"'+(S.jobWc==="shipped"?" selected":"")+'>Shipped</option></select></label>'+
+    '<label class="field" for="jst">Show <select id="jst">'+[["all","All jobs"],["stuck","Stuck over 2 days"],["risk","At risk"],["hot","Hot"],["week","Ships this week"]].map(function(o){return '<option value="'+o[0]+'"'+(S.jobStatus===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></label>'+
+  '</div><div id="jobsTable">'+jobsTable()+'</div>';
+  return h;
+}
+function jobsTable(){
+  var list = jobsList();
+  var h = '<p style="margin:0 0 8px;font-size:.82rem;color:var(--muted)" aria-live="polite">Showing '+list.length+' of '+S.jobs.length+' jobs</p>';
+  if(!list.length){
+    return h+'<div class="panel empty"><b>No jobs match'+(S.q?' "'+esc(S.q)+'"':' these filters')+'.</b><button class="linkbtn" type="button" id="clearQ">Clear search and filters</button></div>';
+  }
+  h += '<div class="tscroll"><table><thead><tr>'+sortTh("no","Job")+'<th>Part</th><th>Customer</th>'+sortTh("qty","Qty",true)+sortTh("wc","Work center")+sortTh("dwell","Dwell")+sortTh("ship","Ship date")+'<th>Status</th></tr></thead><tbody>';
+  list.forEach(function(j){
+    h += '<tr class="clickable'+(j.you?" you":"")+'" data-open="'+j.no+'"><td><button class="linkbtn" type="button" data-open="'+j.no+'">'+j.no+'</button>'+(j.hot?' <span class="tag hot">HOT</span>':'')+(j.you?' <span class="tag you">You moved this</span>':'')+'</td>'+
+      '<td>'+esc(j.part)+'</td><td>'+esc(j.cust)+'</td><td class="num">'+j.qty+'</td><td>'+(j.shipped?'Shipped':WCM[curWc(j)].name)+' <span style="color:var(--faint);font-size:.76rem">'+(j.shipped?j.route.length:j.ci+1)+'/'+j.route.length+'</span></td>'+
+      '<td>'+(j.shipped?'-':dwellTag(j))+'</td><td>'+fmtDay(j.shipDate)+' <span style="color:var(--faint);font-size:.76rem">'+relDay(j.shipDate)+'</span></td><td>'+riskTag(j)+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+
+/* ---------- drawer ---------- */
+var lastFocus = null;
+function openDrawer(no){
+  if(!job(no)) return;
+  lastFocus = document.activeElement; S.openNo = no; renderDrawer();
+  var d=document.getElementById("drawer"); d.classList.add("on"); d.setAttribute("aria-hidden","false");
+  document.getElementById("scrim").classList.add("on");
+  setTimeout(function(){ var x=d.querySelector(".xbtn"); if(x) x.focus(); }, 30);
+}
+function closeDrawer(){
+  if(!S.openNo) return;
+  S.openNo = null;
+  var d=document.getElementById("drawer"); d.classList.remove("on"); d.setAttribute("aria-hidden","true");
+  document.getElementById("scrim").classList.remove("on");
+  if(lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+}
+function renderDrawer(){
+  var j = job(S.openNo); if(!j) return;
+  var nx = nextWc(j);
+  var h = '<div class="dr-h"><div><h2 id="drTitle">'+j.no+(j.hot?' <span class="tag hot">HOT</span>':'')+(j.you?' <span class="tag you">You moved this</span>':'')+'</h2><p>'+esc(j.part)+'</p></div><button class="xbtn" type="button" aria-label="Close details" data-close>×</button></div>';
+  h += '<div class="dr-b">';
+  h += '<div class="facts">'+
+    '<div><span>Customer</span><b>'+esc(j.cust)+'</b></div>'+
+    '<div><span>Quantity</span><b>'+j.qty+' pcs</b></div>'+
+    '<div><span>Now at</span><b>'+(j.shipped?'Shipped':WCM[curWc(j)].name+' · step '+(j.ci+1)+' of '+j.route.length)+'</b></div>'+
+    '<div><span>Ship date</span><b>'+fmtDay(j.shipDate)+'</b> <small style="color:var(--muted)">'+relDay(j.shipDate)+'</small></div>'+
+    '<div><span>Dwell here</span>'+(j.shipped?'<b>-</b>':dwellTag(j))+'</div>'+
+    '<div><span>Status</span>'+riskTag(j)+'</div>'+
+  '</div>';
+  if(j.note) h += '<div class="note">'+esc(j.note)+'</div>';
+  h += '<h3>Can it ship on time?</h3>'+mathBlock(j);
+  h += '<h3>Routing and dwell per step</h3><ol class="tl">';
+  j.route.forEach(function(id,i){
+    var w = WCM[id], cls, line;
+    if(j.shipped || i<j.ci){
+      var hs_ = j.hist.filter(function(x){return x.wc===id;}); var x = hs_[hs_.length-1];
+      cls="d";
+      line = x ? 'In '+fmtWhen(x.inAt)+' · out '+fmtWhen(x.outAt)+' · <b>'+fmtDur(x.outAt-x.inAt)+'</b> at this step' : 'Done';
+      if(x && x.you) line += ' <span class="tag you">You moved this</span>';
+    } else if(i===j.ci){
+      cls="c"; line = 'Arrived '+fmtWhen(j.enteredAt)+' · '+dwellTag(j);
+    } else { cls=""; line = 'Not started · standard '+w.std+'h'; }
+    h += '<li class="'+cls+'"><span class="pt" aria-hidden="true"></span><div class="nm">'+(i+1)+'. '+w.name+(cls==="c"?' <span class="tag warn">Current</span>':cls==="d"?' <span class="tag ok">Done</span>':'')+'</div><div class="dt">'+line+'</div></li>';
+  });
+  h += '</ol><p style="font-size:.8rem;color:var(--muted);margin:4px 0 0">Released to the floor '+fmtWhen(j.released)+'.</p></div>';
+  h += '<div class="dr-f">'+(j.shipped?'<span style="color:var(--good);font-weight:600">Shipped. Nothing left to move.</span>':'<span style="font-size:.84rem;color:var(--muted)">'+(nx?'Next: '+WCM[nx].name:'Last step: Final/Ship')+'</span><button class="btn" type="button" data-move="'+j.no+'">'+(nx?'Move to next →':'Mark shipped ✓')+'</button>')+'</div>';
+  document.getElementById("drawer").innerHTML = h;
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderTabs();
+  var m = document.getElementById("main");
+  var html = S.view==="week"?renderWeek():S.view==="tp"?renderTp():S.view==="jobs"?renderJobs():renderBoard();
+  m.innerHTML = html;
+}
+function setView(v){ S.view=v; render(); window.scrollTo(0,0); document.getElementById("main").focus({preventScroll:true}); }
+
+var tt;
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("on");},3600); }
+
+/* ---------- events ---------- */
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-view],[data-go],[data-open],[data-move],[data-bf],[data-sort],[data-close],#clearQ,#resetBtn,#scrim");
+  if(!t){ return; }
+  if(t.id==="scrim"){ closeDrawer(); return; }
+  if(t.hasAttribute("data-view")) return setView(t.getAttribute("data-view"));
+  if(t.hasAttribute("data-go")) return setView(t.getAttribute("data-go"));
+  if(t.hasAttribute("data-move")){ e.stopPropagation(); return moveNext(t.getAttribute("data-move")); }
+  if(t.hasAttribute("data-open")){ var no=t.getAttribute("data-open"); if(no) openDrawer(no); return; }
+  if(t.hasAttribute("data-bf")){ S.boardFilter=t.getAttribute("data-bf"); render(); var b=document.querySelector('[data-bf="'+S.boardFilter+'"]'); if(b) b.focus(); return; }
+  if(t.hasAttribute("data-sort")){ var k=t.getAttribute("data-sort"); if(S.jobSort.k===k) S.jobSort.dir*=-1; else S.jobSort={k:k,dir:(k==="dwell"||k==="qty")?-1:1}; refreshJobs(); var s=document.querySelector('[data-sort="'+k+'"]'); if(s) s.focus(); return; }
+  if(t.hasAttribute("data-close")) return closeDrawer();
+  if(t.id==="clearQ"){ S.q=""; S.jobWc="all"; S.jobStatus="all"; render(); document.getElementById("jq").focus(); return; }
+  if(t.id==="resetBtn"){ closeDrawer(); seed(); render(); toast("Sandbox reset to this morning's floor."); return; }
+});
+function refreshJobs(){ var el=document.getElementById("jobsTable"); if(el) el.innerHTML = jobsTable(); }
+document.addEventListener("input", function(e){
+  if(e.target.id==="jq"){ S.q=e.target.value; refreshJobs(); }
+});
+document.addEventListener("change", function(e){
+  if(e.target.id==="bsort"){ S.boardSort=e.target.value; render(); document.getElementById("bsort").focus(); }
+  if(e.target.id==="jwc"){ S.jobWc=e.target.value; refreshJobs(); }
+  if(e.target.id==="jst"){ S.jobStatus=e.target.value; refreshJobs(); }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape" && S.openNo){ closeDrawer(); return; }
+  if(e.key==="Tab" && S.openNo){
+    var f = document.getElementById("drawer").querySelectorAll("button,[href],input,select");
+    if(!f.length) return; var first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+  if((e.key==="Enter"||e.key===" ") && e.target.matches && e.target.matches("tr.clickable")){ e.preventDefault(); openDrawer(e.target.getAttribute("data-open")); }
+});
+
+/* drag and drop (pointer devices); the button does the same thing everywhere */
+var dragNo = null;
+document.addEventListener("dragstart", function(e){
+  var c = e.target.closest && e.target.closest(".jcard"); if(!c) return;
+  dragNo = c.getAttribute("data-no"); c.classList.add("dragging");
+  try{ e.dataTransfer.setData("text/plain", dragNo); e.dataTransfer.effectAllowed="move"; }catch(_){}
+  var nx = nextWc(job(dragNo));
+  document.querySelectorAll(".col").forEach(function(col){ col.classList.add(col.getAttribute("data-wc")===nx?"drop-ok":"drop-no"); });
+});
+document.addEventListener("dragend", function(){
+  dragNo = null;
+  document.querySelectorAll(".col").forEach(function(col){ col.classList.remove("drop-ok","drop-no"); });
+  document.querySelectorAll(".jcard.dragging").forEach(function(c){ c.classList.remove("dragging"); });
+});
+document.addEventListener("dragover", function(e){
+  var col = e.target.closest && e.target.closest(".col"); if(!col || !dragNo) return;
+  e.preventDefault();
+  try{ e.dataTransfer.dropEffect = col.getAttribute("data-wc")===nextWc(job(dragNo)) ? "move" : "none"; }catch(_){}
+});
+document.addEventListener("drop", function(e){
+  var col = e.target.closest && e.target.closest(".col"); if(!col || !dragNo) return;
+  e.preventDefault();
+  var j = job(dragNo), nx = nextWc(j), no = dragNo; dragNo = null;
+  if(col.getAttribute("data-wc")===nx) moveNext(no, true);
+  else if(col.getAttribute("data-wc")!==curWc(j)) toast(no+" can only go to "+(nx?WCM[nx].name:"shipping")+" next. That's its routing.");
+});
+
+seed();
+render();
+})();
+</script>
+</body>
+</html>

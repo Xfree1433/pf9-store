@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LANDLORDR Sandbox · Cedar &amp; Vine Properties</title>
+<style>
+:root{
+  --paper:#ffffff; --oat:#f7f4f1; --oat2:#efe9e3; --rule:#e3dbd2; --rule-strong:#d1c6ba;
+  --ink:#1a120d; --body:#443931; --muted:#76695e; --faint:#a3978b;
+  --btn:#3b281d; --btn-hover:#2a1c14; --copper:#e07122; --copper-text:#a14c14;
+  --espresso:#211006; --good:#288a26; --warn:#e07122; --bad:#b42318; --mine:#16a34a;
+}
+*{box-sizing:border-box}
+body{margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--body);
+  background:var(--oat); line-height:1.5; font-size:15px; -webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--ink); font-weight:600; letter-spacing:-.03em; margin:0}
+a{color:var(--copper-text); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--copper); outline-offset:2px; border-radius:6px}
+button{font:inherit}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* banner + header */
+.sbanner{background:var(--espresso); color:#d8cdc1; font-size:.84rem; padding:8px 16px; display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:center; text-align:center}
+.sbanner a{color:#fff; font-weight:600}
+.apphead{background:#fff; border-bottom:1px solid var(--rule); position:sticky; top:0; z-index:30}
+.apphead .in{display:flex; align-items:center; gap:12px; padding:10px 18px; min-height:58px}
+.logo{display:flex; align-items:center; gap:9px; color:var(--ink); font-weight:700; white-space:nowrap}
+.logo:hover{text-decoration:none}
+.logo .b{background:var(--ink); color:#fff; border-radius:8px; padding:4px 8px; font-size:.7rem; letter-spacing:.5px}
+.co{display:flex; flex-direction:column; line-height:1.2; min-width:0; padding-left:12px; border-left:1px solid var(--rule)}
+.co strong{color:var(--ink); font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.co span{color:var(--muted); font-size:.76rem}
+.headlinks{margin-left:auto; display:flex; gap:14px; align-items:center; font-size:.88rem; white-space:nowrap}
+@media(max-width:640px){ .headlinks .hide-sm{display:none} .co span{display:none} }
+@media(max-width:400px){ .co{display:none} }
+
+/* layout */
+.layout{display:grid; grid-template-columns:210px minmax(0,1fr); max-width:1240px; margin:0 auto}
+.side{padding:18px 12px; border-right:1px solid var(--rule); min-height:calc(100vh - 100px)}
+.side nav{display:flex; flex-direction:column; gap:3px; position:sticky; top:78px}
+.navlink{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; border-radius:10px; color:var(--body); font-weight:500}
+.navlink:hover{background:var(--oat2); text-decoration:none}
+.navlink.on{background:#fff; color:var(--ink); font-weight:600; box-shadow:inset 3px 0 0 var(--copper); border:1px solid var(--rule)}
+.cnt{background:var(--oat2); color:var(--body); border-radius:999px; font-size:.74rem; font-weight:600; padding:1px 8px}
+.cnt.hot{background:#fbe7d6; color:var(--copper-text)}
+main{padding:22px 24px 60px; min-width:0}
+@media(max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .side{min-height:0; border-right:0; border-bottom:1px solid var(--rule); padding:8px 10px; background:var(--oat); position:sticky; top:58px; z-index:25}
+  .side nav{flex-direction:row; overflow-x:auto; position:static; -webkit-overflow-scrolling:touch}
+  .navlink{white-space:nowrap; padding:7px 11px}
+  .navlink.on{box-shadow:inset 0 -3px 0 var(--copper)}
+  main{padding:16px 14px 50px}
+}
+
+/* common */
+.vhead{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px}
+.vhead h1{font-size:1.55rem}
+.vhead p{margin:4px 0 0; color:var(--muted); font-size:.9rem}
+.card{background:var(--paper); border:1px solid var(--rule); border-radius:16px; padding:18px; min-width:0}
+.card h2{font-size:1.05rem; margin-bottom:10px}
+.card.accent{border-top:3px solid var(--copper)}
+.mine{border-top:3px solid var(--mine) !important}
+.tagmine{display:inline-block; background:#dcfce7; color:#166534; font-size:.7rem; font-weight:700; border-radius:999px; padding:1px 8px; vertical-align:middle}
+.grid{display:grid; gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gled{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:1000px){ .g4{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:minmax(0,1fr)} }
+@media(max-width:1000px){ .gled{grid-template-columns:minmax(0,1fr)} }
+@media(max-width:760px){ .g2{grid-template-columns:minmax(0,1fr)} }
+@media(max-width:420px){ .g4{grid-template-columns:minmax(0,1fr)} }
+.kpi .lbl{color:var(--muted); font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em}
+.kpi .val{color:var(--ink); font-size:1.75rem; font-weight:700; letter-spacing:-.03em; margin:4px 0 2px}
+.kpi .sub{color:var(--muted); font-size:.85rem}
+.kpi a.go{display:inline-block; margin-top:8px; font-size:.85rem; font-weight:600}
+.bar{height:8px; background:var(--oat2); border-radius:999px; overflow:hidden; margin-top:8px}
+.bar i{display:block; height:100%; background:var(--good)}
+.btn{display:inline-flex; align-items:center; gap:6px; background:var(--btn); color:#fff; border:0; border-radius:999px; padding:9px 18px; font-weight:600; cursor:pointer; font-size:.9rem; white-space:nowrap}
+.btn:hover{background:var(--btn-hover); text-decoration:none; color:#fff}
+.btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--rule-strong)}
+.btn.ghost:hover{background:var(--oat2); color:var(--ink)}
+.btn.sm{padding:6px 13px; font-size:.82rem}
+.pillst{display:inline-block; font-size:.74rem; font-weight:600; padding:2px 9px; border-radius:999px; white-space:nowrap; border:1px solid transparent}
+.st-good{background:#e4f3e3; color:#1f6d1d}
+.st-warn{background:#fdecdc; color:#8f420f}
+.st-bad{background:#fbe4e2; color:var(--bad)}
+.st-neutral{background:var(--oat2); color:var(--body)}
+.st-info{background:#fff; color:var(--body); border-color:var(--rule-strong)}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.list{list-style:none; margin:0; padding:0}
+.list li{display:flex; gap:10px; align-items:flex-start; justify-content:space-between; padding:10px 0; border-top:1px solid var(--rule)}
+.list li:first-child{border-top:0}
+.list .t{min-width:0}
+.list .t b{color:var(--ink); font-weight:600}
+.list .t div{color:var(--muted); font-size:.84rem}
+.toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px}
+.search{flex:1 1 220px; min-width:0; position:relative}
+.search input{width:100%; padding:9px 12px; border:1px solid var(--rule-strong); border-radius:10px; font:inherit; background:#fff; color:var(--ink)}
+select,input[type=text],textarea{font:inherit; color:var(--ink)}
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{border:1px solid var(--rule-strong); background:#fff; color:var(--body); border-radius:999px; padding:6px 12px; font-size:.84rem; cursor:pointer; font-weight:500}
+.chip[aria-pressed=true]{background:var(--btn); color:#fff; border-color:var(--btn)}
+.sel{padding:8px 10px; border:1px solid var(--rule-strong); border-radius:10px; background:#fff}
+.empty{text-align:center; color:var(--muted); padding:34px 14px; border:1px dashed var(--rule-strong); border-radius:16px; background:#fff}
+
+/* tables */
+.tw{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--rule); border-radius:16px; background:#fff; max-width:100%}
+table{width:100%; border-collapse:collapse; font-size:.88rem}
+th,td{padding:10px 12px; text-align:left; border-bottom:1px solid var(--rule); white-space:nowrap}
+th{color:var(--muted); font-weight:600; font-size:.76rem; text-transform:uppercase; letter-spacing:.05em; background:var(--oat); position:sticky; top:0}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#fcfaf8}
+tfoot td{font-weight:700; color:var(--ink); background:var(--oat); border-bottom:0}
+td.wrap{white-space:normal; min-width:220px}
+.bal-bad{color:var(--bad); font-weight:700}
+.rownote{display:block; color:var(--copper-text); font-size:.8rem; font-style:italic; white-space:normal}
+
+/* units */
+.bldg{margin-bottom:22px}
+.bldg h2{font-size:1.1rem}
+.bldg .bh{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+.tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px}
+.tile{display:block; background:#fff; border:1px solid var(--rule); border-radius:14px; padding:13px 14px; color:var(--body)}
+.tile:hover{border-color:var(--copper); text-decoration:none}
+.tile .u{font-weight:700; color:var(--ink); font-size:1.05rem}
+.tile .n{font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tile .r{display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:6px; flex-wrap:wrap}
+.tile.vac{background:var(--oat2); border-style:dashed}
+
+/* unit detail */
+.back{display:inline-block; margin-bottom:10px; font-weight:600; font-size:.88rem}
+.uhead{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+.uhead h1{font-size:1.7rem}
+dl.kv{display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; margin:0; font-size:.9rem}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0; color:var(--ink); font-weight:500; overflow-wrap:anywhere}
+.strip{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; margin-top:8px}
+.strip .m{text-align:center; font-size:.68rem; color:var(--muted)}
+.strip .c{height:26px; border-radius:6px; margin-bottom:3px}
+.c-ontime{background:var(--good)}
+.c-late{background:var(--warn)}
+.c-short,.c-unpaid{background:var(--bad)}
+.c-due{background:var(--rule-strong)}
+.c-vacant{background:repeating-linear-gradient(45deg,var(--oat2),var(--oat2) 4px,#fff 4px,#fff 8px); border:1px solid var(--rule)}
+.legend{display:flex; gap:12px; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-top:8px}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px}
+.pattern{margin-top:12px; padding:10px 12px; border-radius:12px; font-size:.9rem; font-weight:600}
+.pattern.bad{background:#fbe4e2; color:var(--bad)}
+.pattern.ok{background:#e4f3e3; color:#1f6d1d}
+.pattern.info{background:var(--oat2); color:var(--body); font-weight:500}
+.note{border:1px solid var(--rule); border-radius:12px; padding:10px 12px; margin-top:8px; background:#fff}
+.note .meta{font-size:.76rem; color:var(--muted); margin-bottom:3px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.note p{margin:0; color:var(--ink); font-size:.9rem; overflow-wrap:anywhere}
+.field{display:flex; flex-direction:column; gap:5px; margin-bottom:12px; min-width:0}
+.field label{font-weight:600; font-size:.84rem; color:var(--ink)}
+.field select,.field input,.field textarea{width:100%; padding:9px 11px; border:1px solid var(--rule-strong); border-radius:10px; background:#fff}
+.field textarea{min-height:84px; resize:vertical}
+.err{color:var(--bad); font-size:.82rem; min-height:1em}
+
+/* tickets */
+.tk{background:#fff; border:1px solid var(--rule); border-radius:14px; padding:14px 16px; margin-bottom:10px}
+.tk .top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap}
+.tk .title{font-weight:600; color:var(--ink); overflow-wrap:anywhere}
+.tk .meta{color:var(--muted); font-size:.82rem; margin-top:2px}
+.tk .badges{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+.tk .more{margin-top:10px; padding-top:10px; border-top:1px solid var(--rule); font-size:.88rem}
+.tk .more p{margin:0 0 8px}
+.repeat{display:inline-block; background:#fbe4e2; color:var(--bad); font-weight:700; font-size:.74rem; padding:2px 9px; border-radius:999px}
+.linkbtn{background:none; border:0; color:var(--copper-text); font-weight:600; cursor:pointer; padding:0; font-size:.84rem}
+.linkbtn:hover{text-decoration:underline}
+.hist{margin-top:8px; border-left:3px solid var(--rule-strong); padding-left:12px}
+.hist .h{padding:6px 0}
+.hint{background:var(--oat); border:1px solid var(--rule); border-radius:12px; padding:10px 12px; font-size:.86rem; margin-bottom:12px}
+.hint.warn{background:#fdecdc; border-color:#f3c7a5; color:#7a3a0e}
+
+/* modal + toast */
+.backdrop{position:fixed; inset:0; background:rgba(33,16,6,.45); z-index:60; display:none; align-items:flex-start; justify-content:center; padding:40px 14px; overflow-y:auto}
+.backdrop.open{display:flex}
+.modal{background:#fff; border-radius:16px; width:100%; max-width:540px; padding:22px; border-top:3px solid var(--copper)}
+.modal h2{font-size:1.2rem; margin-bottom:4px}
+.modal .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media(max-width:480px){ .modal .row2{grid-template-columns:minmax(0,1fr)} .modal{padding:18px 16px} .backdrop{padding:16px 10px} }
+.modal .acts{display:flex; justify-content:flex-end; gap:10px; margin-top:6px}
+.toast{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--espresso); color:#fff; padding:11px 18px; border-radius:12px; font-size:.9rem; z-index:70; display:none; max-width:calc(100% - 28px)}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="sbanner" role="note">
+  <span>Sandbox · No card · No email · Nothing saved — your changes vanish when you close the tab</span>
+  <a href="/?product=LANDLORDR">LANDLORDR is $69/mo flat &rarr;</a>
+</div>
+<header class="apphead">
+  <div class="in">
+    <a class="logo" href="#dashboard" aria-label="LANDLORDR dashboard"><span class="b">PF9</span> LANDLORDR</a>
+    <div class="co"><strong>Cedar &amp; Vine Properties</strong><span>18 units · 3 buildings · Ashby Falls</span></div>
+    <div class="headlinks">
+      <a href="landlordr-sandbox.html">&larr; <span class="hide-sm">About this </span>sandbox</a>
+      <a class="hide-sm" href="/">PF9 Store</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <nav id="nav" aria-label="App sections"></nav>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div class="backdrop" id="mBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">New maintenance request</h2>
+    <p class="muted small" style="margin:0 0 14px">Logs to this sandbox only. Gone when you close the tab.</p>
+    <form id="mForm" method="dialog" novalidate>
+      <div class="row2">
+        <div class="field"><label for="fB">Building</label>
+          <select id="fB" required></select></div>
+        <div class="field"><label for="fU">Unit</label>
+          <select id="fU" required></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="fC">Category</label>
+          <select id="fC"></select></div>
+        <div class="field"><label for="fP">Priority</label>
+          <select id="fP"><option>Low</option><option selected>Normal</option><option>High</option><option>Emergency</option></select></div>
+      </div>
+      <div id="fHint"></div>
+      <div class="field"><label for="fD">Description</label>
+        <textarea id="fD" placeholder="What's wrong, where, and since when"></textarea>
+        <div class="err" id="fErr" aria-live="polite"></div></div>
+      <div class="acts">
+        <button type="button" class="btn ghost" id="mCancel">Cancel</button>
+        <button type="submit" class="btn">Log request</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- time helpers: every seeded date is relative to today ---------- */
+var NOW = new Date();
+var TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+var TDAY = NOW.getDate();
+function dOff(n, h, m){ return new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()+n, h==null?9:h, m||0); }
+function monthDay(mAgo, day, h){ return new Date(TODAY.getFullYear(), TODAY.getMonth()-mAgo, day, h==null?10:h, 0); }
+function daysUntil(d){ return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - TODAY)/86400000); }
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function fd(d){ return MON[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear(); }
+function fds(d){ return MON[d.getMonth()]+" "+d.getDate(); }
+function ago(d){
+  var n = -daysUntil(d);
+  if(n<=0) return "today"; if(n===1) return "yesterday";
+  if(n<14) return n+" days ago"; if(n<60) return Math.round(n/7)+" weeks ago";
+  var m = Math.round(n/30); return m+" month"+(m===1?"":"s")+" ago";
+}
+function money(n){ return (n<0?"-":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US"); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function ordn(n){ var s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+
+/* ---------- seed data ---------- */
+var BUILDINGS = [
+  {id:"A", name:"Building A", street:"Cedar Ave", desc:"6-unit walkup, three floors"},
+  {id:"B", name:"Building B", street:"Vine St", desc:"8 units, two floors"},
+  {id:"C", name:"Building C", street:"Quarry Ln", desc:"4-unit fourplex"}
+];
+// lease: days from today the current lease ends (null = month-to-month). since: days ago tenant moved in.
+var UNITS = [
+  {id:"1A",b:"A",bed:"1 bd / 1 ba",rent:1150,tenant:"Dana Whitlock",phone:"(555) 014-2281",lease:290,since:-1410,pay:1,method:"ACH"},
+  {id:"1B",b:"A",bed:"1 bd / 1 ba",rent:1200,tenant:"Priya Raman",phone:"(555) 014-7730",lease:24,since:-706,pay:1,method:"ACH",renew:{status:"Offer sent, awaiting reply",tone:"warn",proposed:1240}},
+  {id:"2A",b:"A",bed:"2 bd / 1 ba",rent:1425,tenant:"Owen Castellano",phone:"(555) 014-9902",lease:130,since:-965,pay:2,method:"Online portal"},
+  {id:"2B",b:"A",bed:"2 bd / 1 ba",rent:1450,tenant:"Jordan Pratt",phone:"(555) 014-3318",lease:310,since:-780,pay:1,method:"Money order"},
+  {id:"3A",b:"A",bed:"2 bd / 1 ba",rent:1475,tenant:"Mei Lindqvist",phone:"(555) 014-6604",lease:238,since:-492,pay:1,method:"ACH"},
+  {id:"3B",b:"A",bed:"2 bd / 1.5 ba",rent:1500,tenant:"Sam and Rosa Ferrante",phone:"(555) 014-1157",lease:340,since:-1120,pay:1,method:"Check"},
+  {id:"B1",b:"B",bed:"1 bd / 1 ba",rent:1250,tenant:"Tasha Greer",phone:"(555) 017-4420",lease:265,since:-830,pay:2,method:"Online portal"},
+  {id:"B2",b:"B",bed:"1 bd / 1 ba",rent:1275,tenant:"Luis Ocampo",phone:"(555) 017-8813",lease:51,since:-1045,pay:1,method:"ACH",renew:{status:"Not started",tone:"bad",proposed:null}},
+  {id:"B3",b:"B",bed:"1 bd / 1 ba",rent:1300,tenant:"Hollis Brandt",phone:"(555) 017-2290",lease:395,since:-335,pay:1,method:"ACH"},
+  {id:"B4",b:"B",bed:"2 bd / 1 ba",rent:1325,tenant:"Kendra Moyer",phone:"(555) 017-6537",lease:420,since:-680,pay:1,method:"Online portal"},
+  {id:"B5",b:"B",bed:"2 bd / 1 ba",rent:1350,tenant:"Ray Abernathy",phone:"(555) 017-0148",lease:null,since:-2210,pay:1,method:"Check",mtmSince:-260},
+  {id:"B6",b:"B",bed:"2 bd / 1 ba",rent:1375,tenant:"Imani Okafor",phone:"(555) 017-3375",lease:455,since:-640,pay:3,method:"ACH"},
+  {id:"B7",b:"B",bed:"2 bd / 2 ba",rent:1550,vacant:true,prevTenant:"Gale Simmons",moveOut:-38,ready:6,method:"ACH"},
+  {id:"B8",b:"B",bed:"2 bd / 2 ba",rent:1600,tenant:"Felix Navarro",phone:"(555) 017-5061",lease:165,since:-560,pay:1,method:"Online portal"},
+  {id:"C1",b:"C",bed:"3 bd / 1.5 ba",rent:1750,tenant:"Corinne Hale",phone:"(555) 019-2208",lease:200,since:-900,pay:1,method:"ACH"},
+  {id:"C2",b:"C",bed:"3 bd / 1.5 ba",rent:1800,tenant:"Ansel and Bea Tran",phone:"(555) 019-7741",lease:305,since:-1320,pay:2,method:"ACH"},
+  {id:"C3",b:"C",bed:"3 bd / 2 ba",rent:1850,tenant:"Wes Kimura",phone:"(555) 019-3396",lease:360,since:-410,pay:1,method:"Online portal"},
+  {id:"C4",b:"C",bed:"3 bd / 1.5 ba",rent:1700,tenant:"Noor Haddad",phone:"(555) 019-8852",lease:83,since:-1090,pay:1,method:"ACH",renew:{status:"Tenant plans to renew",tone:"good",proposed:1750}}
+];
+// payment exceptions: unit -> monthsAgo -> [[dayOfMonth, amount, note, method]]
+var EXC = {
+  "2B": {
+    0: [[1, 900, "Tenant paid short, promised remainder on the 15th"]],
+    2: [[11, 1450, "Paid on the 11th. Tenant said work hours were cut that month."]],
+    4: [[1, 1000, "Partial payment, balance promised later in the month"], [18, 450, "Remainder received"]],
+    8: [[7, 1450, "Paid on the 7th"]]
+  },
+  "C3": { 7: [[8, 1850, "Paid on the 8th, tenant was traveling"]] },
+  "B1": { 9: [[6, 1250, null]] }
+};
+var NOTES = [
+  {u:"2B", date:monthDay(0,1,10), text:"Tenant paid short, promised remainder on the 15th"},
+  {u:"2B", date:monthDay(2,11,15), text:"Called about the late payment. Tenant said work hours were cut that month and asked about a payment plan. Told them to call before the 5th next time."},
+  {u:"2B", date:monthDay(4,18,12), text:"Remainder of $450 received. Caught up for the month."},
+  {u:"B6", date:dOff(-120,11), text:"Pays on the 3rd every month, lines up with payday. Inside the 5-day grace period, so no late fee."},
+  {u:"B5", date:dOff(-260,10), text:"Lease rolled to month-to-month. 60-day written notice from either side. Long-term tenant, never late."},
+  {u:"B7", date:dOff(-38,16), text:"Move-out inspection done. Deposit settled, normal wear only. Paint and carpet clean scheduled, listed at $1,550."},
+  {u:"1B", date:dOff(-12,9), text:"Renewal offer sent at $1,240. Waiting to hear back."}
+];
+var CATS = ["Plumbing","Water heater","Electrical","HVAC","Appliance","Exterior","Pest","Other"];
+var TICKETS = [
+  {id:"T-1041",b:"C",unit:"C2",cat:"Water heater",pri:"High",status:"Completed",created:dOff(-63,8,40),done:dOff(-62,14,15),
+    desc:"No hot water since this morning. Pilot light on the water heater appears to be out.",res:"Relit pilot. Checked thermocouple and flue draft, both fine. Hot water restored.",vendor:"Corner Plumbing & Heat",cost:95},
+  {id:"T-1047",b:"A",unit:"2B",cat:"Other",pri:"Low",status:"Completed",created:dOff(-118,10),done:dOff(-111,13),
+    desc:"Kitchen window will not latch.",res:"Replaced sash lock.",vendor:"In-house",cost:28},
+  {id:"T-1049",b:"B",unit:"Building-wide",cat:"Exterior",pri:"Normal",status:"Completed",created:dOff(-21,9),done:dOff(-17,15),
+    desc:"Fall gutter cleaning, front and rear. Rear corner downspout overflowing in rain.",res:"Gutters cleared, rear downspout flushed, debris hauled.",vendor:"Ridgeline Gutter Co.",cost:340},
+  {id:"T-1052",b:"C",unit:"C3",cat:"HVAC",pri:"Normal",status:"Completed",created:dOff(-14,9),done:dOff(-12,11),
+    desc:"Annual furnace service before winter.",res:"Filter replaced, burners cleaned, CO test passed.",vendor:"Corner Plumbing & Heat",cost:140},
+  {id:"T-1055",b:"A",unit:"Common area",cat:"Electrical",pri:"Normal",status:"In progress",created:dOff(-9,17,20),
+    desc:"Hallway light on the 2nd floor flickers and buzzes. Likely the ballast.",update:"Electrician confirmed a bad ballast. Replacement ordered, install scheduled.",vendor:"Brightline Electric"},
+  {id:"T-1057",b:"A",unit:"3A",cat:"Appliance",pri:"Normal",status:"Open",created:dOff(-5,19,5),
+    desc:"Dishwasher not draining. Standing water in the bottom after each cycle."},
+  {id:"T-1058",b:"B",unit:"B4",cat:"Plumbing",pri:"Low",status:"Open",created:dOff(-3,8,15),
+    desc:"Bathroom sink faucet drips steadily when off. Tenant has a cup under it for now."}
+];
+var nextTicket = 1061;
+
+/* ---------- derived: ledgers ---------- */
+function unitById(id){ for(var i=0;i<UNITS.length;i++) if(UNITS[i].id===id) return UNITS[i]; return null; }
+function bldg(id){ for(var i=0;i<BUILDINGS.length;i++) if(BUILDINGS[i].id===id) return BUILDINGS[i]; }
+UNITS.forEach(function(u){
+  if(u.lease!=null) u.leaseEnd = dOff(u.lease);
+  if(u.moveOut!=null) u.moveOutDate = dOff(u.moveOut);
+  buildLedger(u);
+});
+function buildLedger(u){
+  var rows=[], months=[];
+  for(var m=11;m>=0;m--){
+    var due = monthDay(m,1,0);
+    var label = MON[due.getMonth()];
+    if(u.vacant && due > u.moveOutDate){ months.push({m:m,label:label,status:"vacant"}); continue; }
+    var rent = u.rent;
+    rows.push({date:due, kind:"charge", desc:"Rent, "+MONL[due.getMonth()]+" "+due.getFullYear(), charge:rent});
+    var pays = (EXC[u.id] && EXC[u.id][m]) || [[u.pay||1, rent, null]];
+    var paid=0, byGrace=0, last=0;
+    pays.forEach(function(p){
+      if(m===0 && p[0]>TDAY) return;
+      rows.push({date:monthDay(m,p[0],10), kind:"pay", desc:"Payment received", method:p[3]||u.method, pay:p[1], note:p[2]||null});
+      paid+=p[1]; if(p[0]<=5) byGrace+=p[1]; last=p[0];
+    });
+    var st;
+    if(m===0 && paid===0 && TDAY<=5) st="due";
+    else if(byGrace>=rent) st="ontime";
+    else if(paid>=rent) st = byGrace>0 ? "short" : "late";
+    else st = paid>0 ? "short" : "unpaid";
+    months.push({m:m,label:label,status:st,paid:paid,rent:rent,last:last,caught:paid>=rent});
+  }
+  if(u.vacant){
+    rows.push({date:dOff(u.moveOut,15), kind:"info", desc:"Move-out: "+u.prevTenant+". Deposit settled, no balance carried."});
+  }
+  rows.sort(function(a,b){ return a.date-b.date || (a.kind==="charge"?-1:1); });
+  var bal=0; rows.forEach(function(r){ bal += (r.charge||0) - (r.pay||0); r.bal=bal; });
+  u.ledger = rows; u.months = months; u.balance = u.vacant ? 0 : bal;
+  var last6 = months.slice(-6), flagged=0;
+  last6.forEach(function(x){ if(x.status==="late"||x.status==="short"||x.status==="unpaid") flagged++; });
+  u.flagged6 = flagged;
+}
+function patternText(u){
+  if(u.vacant) return {cls:"info", t:"Vacant since "+fd(u.moveOutDate)+". Prior tenant paid on time through move-out."};
+  if(u.flagged6>0) return {cls:"bad", t:"Late or short "+u.flagged6+" of last 6 months"};
+  if(u.pay===3) return {cls:"ok", t:"Pays on the 3rd, every month. Inside the grace period, never late."};
+  return {cls:"ok", t:"No late or short payments in the last 6 months"};
+}
+var STLABEL = {ontime:"On time",late:"Late",short:"Short",unpaid:"Unpaid",due:"Due",vacant:"Vacant"};
+
+/* ---------- state ---------- */
+var userTickets = [], userNotes = [];
+var ui = { unitQ:"", unitF:"all", rrQ:"", mQ:"", mS:"active", mB:"all", rnF:"90", openTk:{} };
+function allTickets(){ return userTickets.concat(TICKETS).sort(function(a,b){ return b.created-a.created; }); }
+function priorsFor(t){
+  return allTickets().filter(function(x){ return x!==t && x.b===t.b && x.unit===t.unit && x.cat===t.cat && x.created < t.created; });
+}
+function repeatLabel(t){
+  var p = priorsFor(t).length; if(!p) return "";
+  var where = unitById(t.unit) ? "this unit" : "this location";
+  return ordn(p+1)+" "+t.cat.toLowerCase().replace(/ /g,"-")+" ticket in "+where;
+}
+function openCount(){ return allTickets().filter(function(t){ return t.status!=="Completed"; }).length; }
+function occupied(){ return UNITS.filter(function(u){ return !u.vacant; }); }
+function renewWindow(days){ return occupied().filter(function(u){ return u.leaseEnd && daysUntil(u.leaseEnd)>=0 && daysUntil(u.leaseEnd)<=days; }); }
+function thisMonth(){
+  var due=0, col=0;
+  occupied().forEach(function(u){ var mm=u.months[u.months.length-1]; due+=mm.rent; col+=mm.paid; });
+  return {due:due, col:col};
+}
+
+/* ---------- nav + router ---------- */
+var VIEWS = [
+  {id:"dashboard", label:"Dashboard"},
+  {id:"units", label:"Units"},
+  {id:"rentroll", label:"Rent roll"},
+  {id:"maintenance", label:"Maintenance", count:function(){ return openCount(); }},
+  {id:"renewals", label:"Renewals", count:function(){ return renewWindow(90).length; }, hot:true}
+];
+function renderNav(active){
+  document.getElementById("nav").innerHTML = VIEWS.map(function(v){
+    var c = v.count ? '<span class="cnt'+(v.hot?' hot':'')+'" aria-label="'+v.count()+' items">'+v.count()+'</span>' : "";
+    return '<a class="navlink'+(v.id===active?' on':'')+'" href="#'+v.id+'"'+(v.id===active?' aria-current="page"':'')+'><span>'+v.label+'</span>'+c+'</a>';
+  }).join("");
+}
+function route(){
+  var h = (location.hash||"#dashboard").slice(1);
+  var parts = h.split("/"), v = parts[0];
+  var main = document.getElementById("view");
+  if(v==="unit" && unitById(decodeURIComponent(parts[1]||""))){ renderNav("units"); main.innerHTML = viewUnit(unitById(decodeURIComponent(parts[1]))); }
+  else if(v==="units"){ renderNav("units"); main.innerHTML = viewUnits(); }
+  else if(v==="rentroll"){ renderNav("rentroll"); main.innerHTML = viewRentRoll(); }
+  else if(v==="maintenance"){ renderNav("maintenance"); main.innerHTML = viewMaint(); }
+  else if(v==="renewals"){ renderNav("renewals"); main.innerHTML = viewRenewals(); }
+  else { renderNav("dashboard"); main.innerHTML = viewDash(); }
+  document.title = "LANDLORDR Sandbox · Cedar & Vine Properties";
+}
+function rerender(keepFocusId){
+  var y = window.scrollY; route(); window.scrollTo(0,y);
+  if(keepFocusId){ var el=document.getElementById(keepFocusId); if(el){ el.focus(); if(el.setSelectionRange && el.value!=null){ var n=el.value.length; try{el.setSelectionRange(n,n);}catch(e){} } } }
+}
+window.addEventListener("hashchange", function(){ route(); window.scrollTo(0,0); var m=document.getElementById("view"); m.focus({preventScroll:true}); });
+
+/* ---------- views ---------- */
+function stPill(text, tone){ return '<span class="pillst st-'+tone+'">'+esc(text)+'</span>'; }
+function tkTone(s){ return s==="Open"?"warn":s==="In progress"?"info":"good"; }
+function priTone(p){ return p==="Emergency"||p==="High"?"bad":p==="Normal"?"neutral":"neutral"; }
+function unitLabel(t){ return t.unit===("Building-wide")||t.unit==="Common area" ? bldg(t.b).name+" · "+t.unit : "Unit "+t.unit+" · "+bldg(t.b).name; }
+
+function viewDash(){
+  var occ = occupied().length, tm = thisMonth(), pct = tm.due? Math.round(tm.col/tm.due*100):0;
+  var open = allTickets().filter(function(t){return t.status==="Open";}).length;
+  var prog = allTickets().filter(function(t){return t.status==="In progress";}).length;
+  var rn = renewWindow(90).sort(function(a,b){return a.leaseEnd-b.leaseEnd;});
+  var owing = occupied().filter(function(u){ return u.balance>0; }).sort(function(a,b){return b.balance-a.balance;});
+  var h = '<div class="vhead"><div><h1>Dashboard</h1><p>'+MONL[TODAY.getMonth()]+' '+TODAY.getFullYear()+' · as of '+fd(TODAY)+'</p></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#rentroll">Pull rent roll</a><button class="btn" type="button" data-act="newreq">+ New maintenance request</button></div></div>';
+  h += '<div class="grid g4" style="margin-bottom:14px">';
+  h += '<div class="card kpi accent"><div class="lbl">Occupancy</div><div class="val">'+occ+' of '+UNITS.length+'</div><div class="sub">'+Math.round(occ/UNITS.length*100)+'% · B7 vacant</div><a class="go" href="#units">View units</a></div>';
+  h += '<div class="card kpi accent"><div class="lbl">Collected this month</div><div class="val">'+money(tm.col)+'</div><div class="sub">of '+money(tm.due)+' due · '+pct+'%</div><div class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>';
+  h += '<div class="card kpi accent"><div class="lbl">Open maintenance</div><div class="val">'+(open+prog)+'</div><div class="sub">'+open+' open · '+prog+' in progress</div><a class="go" href="#maintenance">View requests</a></div>';
+  h += '<div class="card kpi accent"><div class="lbl">Renewals in 90 days</div><div class="val">'+rn.length+'</div><div class="sub">'+(rn[0]?'Next: '+rn[0].id+' in '+daysUntil(rn[0].leaseEnd)+' days':'None due')+'</div><a class="go" href="#renewals">Check renewals</a></div>';
+  h += '</div><div class="grid g2">';
+  // attention
+  h += '<div class="card"><h2>Needs attention</h2><ul class="list">';
+  owing.forEach(function(u){
+    var mm = u.months[u.months.length-1];
+    h += '<li><div class="t"><b><a href="#unit/'+u.id+'">Unit '+u.id+'</a> · '+esc(u.tenant)+'</b><div>'+(mm.status==="due"?"Rent due, inside grace period":"Balance "+money(u.balance)+(u.flagged6?" · Late or short "+u.flagged6+" of last 6 months":""))+'</div></div>'+stPill(money(u.balance), mm.status==="due"?"neutral":"bad")+'</li>';
+  });
+  h += '<li><div class="t"><b><a href="#unit/B7">Unit B7</a> · Vacant</b><div>Turnover in progress, ready '+fds(dOff(6))+' · listed at '+money(1550)+'</div></div>'+stPill("Vacant","neutral")+'</li>';
+  rn.forEach(function(u){
+    h += '<li><div class="t"><b><a href="#unit/'+u.id+'">Unit '+u.id+'</a> · '+esc(u.tenant)+'</b><div>Lease ends '+fd(u.leaseEnd)+' · '+esc(u.renew?u.renew.status:"")+'</div></div>'+stPill(daysUntil(u.leaseEnd)+" days", daysUntil(u.leaseEnd)<=30?"bad":"warn")+'</li>';
+  });
+  h += '</ul></div>';
+  // activity
+  var acts = [];
+  occupied().forEach(function(u){ u.ledger.forEach(function(r){ if(r.kind==="pay" && daysUntil(r.date)>=-12) acts.push({d:r.date, html:'<b>'+money(r.pay)+'</b> from <a href="#unit/'+u.id+'">'+u.id+'</a> · '+esc(u.tenant)+(r.note?'<div style="color:var(--copper-text)">'+esc(r.note)+'</div>':'')}); }); });
+  allTickets().forEach(function(t){ if(daysUntil(t.created)>=-12) acts.push({d:t.created, html:'<b>'+esc(t.id)+'</b> '+esc(t.status==="Completed"?"completed":"logged")+': '+esc(shortTitle(t))+' <span class="muted">('+esc(t.unit)+')</span>'+(t.mine?' <span class="tagmine">You added this</span>':'')}); });
+  acts.sort(function(a,b){return b.d-a.d;});
+  h += '<div class="card"><h2>Recent activity</h2>';
+  if(!acts.length) h += '<div class="empty">Nothing in the last 12 days.</div>';
+  else { h += '<ul class="list">'; acts.slice(0,8).forEach(function(a){ h += '<li><div class="t">'+a.html+'</div><span class="muted small" style="white-space:nowrap">'+fds(a.d)+'</span></li>'; }); h += '</ul>'; }
+  h += '</div></div>';
+  return h;
+}
+function shortTitle(t){ var s=t.desc.split(/[.\n]/)[0]; return s.length>70? s.slice(0,67)+"...": s; }
+
+function unitChip(u){
+  if(u.vacant) return stPill("Vacant","neutral");
+  var mm=u.months[u.months.length-1];
+  if(u.balance>0 && mm.status!=="due") return stPill("Owes "+money(u.balance),"bad");
+  if(u.balance>0) return stPill("Rent due","neutral");
+  if(u.lease==null) return stPill("Month-to-month","info");
+  var d=daysUntil(u.leaseEnd); if(d<=90) return stPill("Lease ends in "+d+"d","warn");
+  return stPill("Paid","good");
+}
+function viewUnits(){
+  var q = ui.unitQ.trim().toLowerCase(), f = ui.unitF;
+  var filt = UNITS.filter(function(u){
+    if(q && (u.id+" "+(u.tenant||"vacant")+" "+bldg(u.b).name+" "+bldg(u.b).street).toLowerCase().indexOf(q)<0) return false;
+    if(f==="owing") return !u.vacant && u.balance>0;
+    if(f==="vacant") return !!u.vacant;
+    if(f==="renew") return u.leaseEnd && daysUntil(u.leaseEnd)<=90;
+    return true;
+  });
+  var chips = [["all","All 18"],["owing","Balance due"],["vacant","Vacant"],["renew","Renewing in 90 days"]];
+  var h = '<div class="vhead"><div><h1>Units</h1><p>'+UNITS.length+' units across 3 buildings · '+occupied().length+' occupied</p></div></div>';
+  h += '<div class="toolbar"><div class="search"><label class="sr" for="unitQ">Search units</label><input id="unitQ" type="text" placeholder="Search unit, tenant or street" value="'+esc(ui.unitQ)+'" data-in="unitQ" autocomplete="off"></div>'+
+    '<div class="chips" role="group" aria-label="Filter units">'+chips.map(function(c){return '<button type="button" class="chip" data-unitf="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+'</button>';}).join("")+'</div></div>';
+  if(!filt.length) return h+'<div class="empty">No units match "'+esc(ui.unitQ)+'". Try a unit number like 2B or a tenant name.</div>';
+  BUILDINGS.forEach(function(b){
+    var us = filt.filter(function(u){return u.b===b.id;}); if(!us.length) return;
+    var all = UNITS.filter(function(u){return u.b===b.id;}), occ = all.filter(function(u){return !u.vacant;}).length;
+    h += '<section class="bldg"><div class="bh"><h2>'+b.name+' · '+b.street+'</h2><span class="muted small">'+b.desc+' · '+occ+' of '+all.length+' occupied</span></div><div class="tiles">';
+    us.forEach(function(u){
+      h += '<a class="tile'+(u.vacant?' vac':'')+'" href="#unit/'+u.id+'"><div class="u">'+u.id+'</div><div class="n">'+(u.vacant?'Vacant, listed at '+money(u.rent):esc(u.tenant))+'</div><div class="r"><span class="small muted">'+u.bed+(u.vacant?'':' · '+money(u.rent))+'</span>'+unitChip(u)+'</div></a>';
+    });
+    h += '</div></section>';
+  });
+  return h;
+}
+
+function viewUnit(u){
+  var b = bldg(u.b), pat = patternText(u);
+  var h = '<a class="back" href="#units">&larr; All units</a>';
+  h += '<div class="vhead"><div><div class="uhead"><h1>Unit '+u.id+'</h1>'+unitChip(u)+'</div><p>'+b.name+' · '+b.street+' · '+u.bed+'</p></div>'+
+    '<button class="btn" type="button" data-act="newreq" data-b="'+u.b+'" data-u="'+u.id+'">+ Maintenance request</button></div>';
+  h += '<div class="grid g3" style="margin-bottom:14px">';
+  if(u.vacant){
+    h += '<div class="card"><h2>Tenant</h2><p style="margin:0" class="muted">No current tenant. Prior tenant '+esc(u.prevTenant)+' moved out '+fd(u.moveOutDate)+'.</p></div>';
+    h += '<div class="card"><h2>Listing</h2><dl class="kv"><dt>Asking rent</dt><dd>'+money(u.rent)+'/mo</dd><dt>Ready</dt><dd>'+fd(dOff(u.ready))+'</dd><dt>Status</dt><dd>Paint and carpet clean</dd></dl></div>';
+    h += '<div class="card"><h2>Balance</h2><div class="kpi"><div class="val">'+money(0)+'</div><div class="sub">Deposit settled at move-out</div></div></div>';
+  } else {
+    h += '<div class="card"><h2>Tenant</h2><dl class="kv"><dt>Name</dt><dd>'+esc(u.tenant)+'</dd><dt>Phone</dt><dd>'+u.phone+'</dd><dt>Tenant since</dt><dd>'+fd(dOff(u.since))+'</dd><dt>Pays by</dt><dd>'+esc(u.method)+'</dd></dl></div>';
+    var leaseTxt = u.lease==null ? 'Month-to-month since '+fd(dOff(u.mtmSince)) : fd(dOff(u.lease-365))+' to '+fd(u.leaseEnd);
+    h += '<div class="card"><h2>Lease</h2><dl class="kv"><dt>Term</dt><dd>'+leaseTxt+'</dd><dt>Rent</dt><dd>'+money(u.rent)+'/mo, due the 1st</dd><dt>Grace</dt><dd>Late after the 5th</dd><dt>Deposit</dt><dd>'+money(u.rent)+'</dd>'+
+      (u.lease!=null?'<dt>Ends in</dt><dd>'+daysUntil(u.leaseEnd)+' days</dd>':'<dt>Notice</dt><dd>60 days either side</dd>')+'</dl></div>';
+    var mm=u.months[u.months.length-1];
+    h += '<div class="card'+(u.balance>0&&mm.status!=="due"?' accent':'')+'"><h2>Balance</h2><div class="kpi"><div class="val'+(u.balance>0&&mm.status!=="due"?' bal-bad':'')+'">'+money(u.balance)+'</div><div class="sub">'+
+      MONL[TODAY.getMonth()]+': '+money(mm.paid)+' paid of '+money(mm.rent)+' · '+STLABEL[mm.status]+'</div></div></div>';
+  }
+  h += '</div>';
+  // payment history strip
+  h += '<div class="card" style="margin-bottom:14px"><h2>Rent history, last 12 months</h2><div class="strip" role="list">';
+  u.months.forEach(function(x){
+    var t = x.label+': '+STLABEL[x.status]+(x.status==="short"&&x.caught ? ' by the 5th, caught up on the '+ordn(x.last) : (x.paid!=null&&x.status!=="vacant"?', '+money(x.paid)+' of '+money(x.rent):'')+(x.status==="late"?', paid on the '+ordn(x.last):''));
+    h += '<div role="listitem" title="'+esc(t)+'"><div class="c c-'+x.status+'"></div><div class="m">'+x.label+'</div><span class="sr">'+esc(t)+'</span></div>';
+  });
+  h += '</div><div class="legend"><span><i class="c-ontime"></i>On time</span><span><i class="c-late"></i>Late</span><span><i class="c-short"></i>Short</span><span><i class="c-due"></i>Due</span><span><i class="c-vacant"></i>Vacant</span></div>';
+  h += '<div class="pattern '+pat.cls+'">'+esc(pat.t)+'</div></div>';
+  // ledger
+  h += '<div class="grid gled" style="margin-bottom:14px">';
+  h += '<div class="card"><h2>Ledger</h2><div class="tw"><table><thead><tr><th>Date</th><th>Description</th><th class="num">Charge</th><th class="num">Payment</th><th class="num">Balance</th></tr></thead><tbody>';
+  u.ledger.slice().reverse().forEach(function(r){
+    h += '<tr><td>'+fd(r.date)+'</td><td class="wrap">'+esc(r.desc)+(r.method?' <span class="muted small">· '+esc(r.method)+'</span>':'')+(r.note?'<span class="rownote">Note: '+esc(r.note)+'</span>':'')+'</td>'+
+      '<td class="num">'+(r.charge?money(r.charge):'')+'</td><td class="num">'+(r.pay?money(r.pay):'')+'</td><td class="num'+(r.bal>0?' bal-bad':'')+'">'+money(r.bal)+'</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  // notes
+  var notes = userNotes.filter(function(n){return n.u===u.id;}).concat(NOTES.filter(function(n){return n.u===u.id;}).sort(function(a,b){return b.date-a.date;}));
+  h += '<div class="card"><h2>Ledger notes</h2><div class="field" style="margin-bottom:6px"><label for="noteIn">Add a note to this ledger</label><textarea id="noteIn" placeholder="e.g. Called tenant, payment plan agreed"></textarea></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="err" id="noteErr" aria-live="polite"></span><button class="btn sm" type="button" data-act="addnote" data-u="'+u.id+'">Add note</button></div>';
+  if(!notes.length) h += '<div class="empty" style="margin-top:10px;padding:20px">No notes on this unit yet.</div>';
+  notes.forEach(function(n){
+    h += '<div class="note'+(n.mine?' mine':'')+'"><div class="meta">'+fd(n.date)+(n.mine?' <span class="tagmine">You added this</span>':'')+'</div><p>'+esc(n.text)+'</p></div>';
+  });
+  h += '</div></div>';
+  // maintenance history
+  var tks = allTickets().filter(function(t){ return t.unit===u.id; });
+  h += '<div class="card"><h2>Maintenance history</h2>';
+  if(!tks.length) h += '<div class="empty" style="padding:20px">No maintenance requests for this unit.</div>';
+  tks.forEach(function(t){ h += ticketCard(t, true); });
+  h += '</div>';
+  return h;
+}
+
+function viewRentRoll(){
+  var q = ui.rrQ.trim().toLowerCase();
+  var rows = UNITS.filter(function(u){ return !q || (u.id+" "+(u.tenant||"vacant")+" "+bldg(u.b).name).toLowerCase().indexOf(q)>=0; });
+  var totRent=0, totBal=0, occ=0;
+  var h = '<div class="vhead"><div><h1>Rent roll</h1><p>All '+UNITS.length+' units · as of '+fd(TODAY)+'</p></div><button class="btn ghost" type="button" data-act="print">Print</button></div>';
+  h += '<div class="toolbar"><div class="search"><label class="sr" for="rrQ">Filter rent roll</label><input id="rrQ" type="text" placeholder="Filter by unit, tenant or building" value="'+esc(ui.rrQ)+'" data-in="rrQ" autocomplete="off"></div></div>';
+  if(!rows.length) return h+'<div class="empty">No units match "'+esc(ui.rrQ)+'".</div>';
+  h += '<div class="tw"><table><thead><tr><th>Unit</th><th>Building</th><th>Tenant</th><th class="num">Rent</th><th>Lease end</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>';
+  rows.forEach(function(u){
+    var rent = u.vacant?0:u.rent; totRent+=rent; totBal+=u.balance; if(!u.vacant) occ++;
+    var le = u.vacant ? '<span class="muted">No lease</span>' : (u.lease==null ? 'Month-to-month' : fd(u.leaseEnd));
+    h += '<tr><td><a href="#unit/'+u.id+'"><b>'+u.id+'</b></a></td><td>'+bldg(u.b).name+'</td><td>'+(u.vacant?'<span class="muted">Vacant (listed '+money(u.rent)+')</span>':esc(u.tenant))+'</td>'+
+      '<td class="num">'+money(rent)+'</td><td>'+le+'</td><td class="num'+(u.balance>0?' bal-bad':'')+'">'+money(u.balance)+'</td><td>'+unitChip(u)+'</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td colspan="3">Totals · '+rows.length+' units · '+occ+' occupied</td><td class="num">'+money(totRent)+'</td><td></td><td class="num">'+money(totBal)+'</td><td></td></tr></tfoot></table></div>';
+  h += '<p class="muted small">Monthly scheduled rent shown. Vacant units count as $0 until leased.</p>';
+  return h;
+}
+
+function ticketCard(t, inUnit){
+  var rep = repeatLabel(t), open = ui.openTk[t.id] || t.justAdded;
+  var h = '<div class="tk'+(t.mine?' mine':'')+'" id="tk-'+t.id+'"><div class="top"><div style="min-width:0"><div class="title">'+esc(shortTitle(t))+'</div>'+
+    '<div class="meta">'+esc(t.id)+' · '+(inUnit?'':esc(unitLabel(t))+' · ')+esc(t.cat)+' · logged '+ago(t.created)+'</div></div>'+
+    '<div class="badges">'+(t.mine?'<span class="tagmine">You added this</span>':'')+(rep?'<span class="repeat">'+esc(rep)+'</span>':'')+stPill(t.pri, priTone(t.pri))+stPill(t.status, tkTone(t.status))+'</div></div>';
+  h += '<div style="margin-top:6px"><button type="button" class="linkbtn" data-tk="'+t.id+'" aria-expanded="'+(!!open)+'">'+(open?'Hide details':'Details')+'</button></div>';
+  if(open){
+    h += '<div class="more"><p>'+esc(t.desc)+'</p><p class="muted small">Logged '+fd(t.created)+(t.vendor?' · Assigned: '+esc(t.vendor):'')+(t.done?' · Completed '+fd(t.done):'')+(t.cost?' · Cost '+money(t.cost):'')+'</p>';
+    if(t.update) h += '<p><b>Update:</b> '+esc(t.update)+'</p>';
+    if(t.res) h += '<p><b>Resolution:</b> '+esc(t.res)+'</p>';
+    var hist = allTickets().filter(function(x){ return x!==t && x.b===t.b && x.unit===t.unit; });
+    if(hist.length){
+      h += '<div><b class="small">Other tickets at '+esc(t.unit)+'</b><div class="hist">';
+      hist.forEach(function(x){ h += '<div class="h small">'+(x.cat===t.cat?'<span class="repeat" style="margin-right:6px">Same issue</span>':'')+'<b>'+esc(x.id)+'</b> · '+esc(x.cat)+' · '+esc(shortTitle(x))+' · '+ago(x.created)+' · '+esc(x.status)+(x.res?'<div class="muted">'+esc(x.res)+'</div>':'')+'</div>'; });
+      h += '</div></div>';
+    } else {
+      var bs = allTickets().filter(function(x){ return x!==t && x.b===t.b && x.cat===t.cat && x.unit!==t.unit; });
+      h += '<p class="muted small" style="margin:0">No other tickets at '+esc(t.unit)+'.'+(bs.length?' Elsewhere in '+bldg(t.b).name+': '+bs.map(function(x){return esc(x.unit)+' had a '+esc(x.cat.toLowerCase())+' ticket '+ago(x.created)+(x.res?' ('+esc(x.res.split(".")[0].toLowerCase())+')':'');}).join("; ")+'.':'')+'</p>';
+    }
+    if(!inUnit && unitById(t.unit)) h += '<p style="margin:8px 0 0"><a href="#unit/'+t.unit+'">Open unit '+t.unit+' &rarr;</a></p>';
+    h += '</div>';
+  }
+  return h+'</div>';
+}
+function viewMaint(){
+  var all = allTickets(), q = ui.mQ.trim().toLowerCase();
+  var cnt = {active:0, Open:0, "In progress":0, Completed:0, all:all.length};
+  all.forEach(function(t){ cnt[t.status]++; if(t.status!=="Completed") cnt.active++; });
+  var list = all.filter(function(t){
+    if(ui.mS==="active" && t.status==="Completed") return false;
+    if(ui.mS!=="active" && ui.mS!=="all" && t.status!==ui.mS) return false;
+    if(ui.mB!=="all" && t.b!==ui.mB) return false;
+    if(q && (t.id+" "+t.unit+" "+t.cat+" "+t.desc+" "+bldg(t.b).name).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  var chips = [["active","Open + in progress"],["Open","Open"],["In progress","In progress"],["Completed","Completed"],["all","All"]];
+  var h = '<div class="vhead"><div><h1>Maintenance</h1><p>'+cnt.active+' active · '+cnt.Completed+' completed</p></div><button class="btn" type="button" data-act="newreq">+ New request</button></div>';
+  h += '<div class="toolbar"><div class="search"><label class="sr" for="mQ">Search requests</label><input id="mQ" type="text" placeholder="Search requests" value="'+esc(ui.mQ)+'" data-in="mQ" autocomplete="off"></div>'+
+    '<label class="sr" for="mB">Building</label><select id="mB" class="sel" data-sel="mB"><option value="all">All buildings</option>'+BUILDINGS.map(function(b){return '<option value="'+b.id+'"'+(ui.mB===b.id?' selected':'')+'>'+b.name+'</option>';}).join("")+'</select></div>';
+  h += '<div class="chips" role="group" aria-label="Filter by status" style="margin-bottom:14px">'+chips.map(function(c){return '<button type="button" class="chip" data-ms="'+c[0]+'" aria-pressed="'+(ui.mS===c[0])+'">'+c[1]+' <span class="muted">'+cnt[c[0]]+'</span></button>';}).join("")+'</div>';
+  if(!list.length) return h+'<div class="empty">No requests match these filters.</div>';
+  list.forEach(function(t){ h += ticketCard(t,false); });
+  return h;
+}
+
+function viewRenewals(){
+  var opts = [["90","Next 90 days"],["180","Next 6 months"],["365","Next 12 months"],["mtm","Month-to-month"],["all","All leases"]];
+  var list;
+  if(ui.rnF==="mtm") list = occupied().filter(function(u){return u.lease==null;});
+  else if(ui.rnF==="all") list = occupied().slice();
+  else list = renewWindow(+ui.rnF);
+  list.sort(function(a,b){ return (a.leaseEnd||Infinity)-(b.leaseEnd||Infinity); });
+  var n90 = renewWindow(90).length;
+  var h = '<div class="vhead"><div><h1>Renewals</h1><p>'+n90+' leases end in the next 90 days · 1 month-to-month</p></div>'+
+    '<div><label class="sr" for="rnF">Show leases</label><select id="rnF" class="sel" data-sel="rnF">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(ui.rnF===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join("")+'</select></div></div>';
+  if(!list.length) return h+'<div class="empty">No leases in this window.</div>';
+  h += '<div class="tw"><table><thead><tr><th>Unit</th><th>Tenant</th><th>Lease end</th><th class="num">Days left</th><th class="num">Rent</th><th class="num">Proposed</th><th>Renewal</th><th>Payment pattern</th></tr></thead><tbody>';
+  list.forEach(function(u){
+    var d = u.leaseEnd ? daysUntil(u.leaseEnd) : null;
+    var rs = u.renew ? stPill(u.renew.status, u.renew.tone) : (u.lease==null ? stPill("Month-to-month","info") : stPill(d>90?"Not due yet":"Not started", d>90?"neutral":"bad"));
+    var pat = patternText(u);
+    h += '<tr><td><a href="#unit/'+u.id+'"><b>'+u.id+'</b></a></td><td>'+esc(u.tenant)+'</td><td>'+(u.leaseEnd?fd(u.leaseEnd):'Month-to-month')+'</td>'+
+      '<td class="num">'+(d==null?'<span class="muted">n/a</span>':d)+'</td><td class="num">'+money(u.rent)+'</td><td class="num">'+(u.renew&&u.renew.proposed?money(u.renew.proposed):'<span class="muted">Not set</span>')+'</td><td>'+rs+'</td>'+
+      '<td><span class="small" style="color:'+(pat.cls==="bad"?"var(--bad)":"var(--good)")+'">'+esc(pat.cls==="bad"?pat.t:"On time")+'</span></td></tr>';
+  });
+  h += '</tbody></table></div>';
+  if(ui.rnF==="90") h += '<p class="muted small">Showing leases ending by '+fd(dOff(90))+'. Switch the filter to see 6 or 12 months out, or the month-to-month tenant.</p>';
+  return h;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-act],[data-unitf],[data-ms],[data-tk]");
+  if(!el) return;
+  if(el.dataset.unitf){ ui.unitF = el.dataset.unitf; rerender(); return; }
+  if(el.dataset.ms){ ui.mS = el.dataset.ms; rerender(); return; }
+  if(el.dataset.tk){ var id=el.dataset.tk; var t=allTickets().filter(function(x){return x.id===id;})[0];
+    var isOpen = ui.openTk[id] || (t&&t.justAdded); if(t) t.justAdded=false; ui.openTk[id]=!isOpen; rerender();
+    var b=document.querySelector('[data-tk="'+id+'"]'); if(b) b.focus(); return; }
+  var act = el.dataset.act;
+  if(act==="newreq") openModal(el.dataset.b, el.dataset.u, el);
+  if(act==="print") window.print();
+  if(act==="addnote"){
+    var ta=document.getElementById("noteIn"), txt=(ta.value||"").trim();
+    if(!txt){ document.getElementById("noteErr").textContent="Type a note first."; ta.focus(); return; }
+    userNotes.unshift({u:el.dataset.u, date:new Date(), text:txt.slice(0,600), mine:true});
+    rerender(); toast("Note added to unit "+el.dataset.u+" (sandbox only)");
+    var t2=document.getElementById("noteIn"); if(t2) t2.focus();
+  }
+});
+document.addEventListener("input", function(e){
+  var k = e.target.dataset && e.target.dataset.in; if(!k) return;
+  ui[k] = e.target.value; rerender(e.target.id);
+});
+document.addEventListener("change", function(e){
+  var k = e.target.dataset && e.target.dataset.sel; if(!k) return;
+  ui[k] = e.target.value; rerender(e.target.id);
+});
+
+/* ---------- modal ---------- */
+var bd=document.getElementById("mBackdrop"), fB=document.getElementById("fB"), fU=document.getElementById("fU"),
+    fC=document.getElementById("fC"), fP=document.getElementById("fP"), fD=document.getElementById("fD"), fErr=document.getElementById("fErr"), lastFocus=null;
+fB.innerHTML = '<option value="">Choose building</option>'+BUILDINGS.map(function(b){return '<option value="'+b.id+'">'+b.name+' · '+b.street+'</option>';}).join("");
+fC.innerHTML = CATS.map(function(c){return '<option>'+c+'</option>';}).join("");
+function fillUnits(sel){
+  var b=fB.value;
+  if(!b){ fU.innerHTML='<option value="">Choose building first</option>'; fU.disabled=true; return; }
+  fU.disabled=false;
+  fU.innerHTML = '<option value="">Choose unit</option>'+UNITS.filter(function(u){return u.b===b;}).map(function(u){return '<option value="'+u.id+'">'+u.id+(u.vacant?' (vacant)':' · '+esc(u.tenant))+'</option>';}).join("")+
+    '<option value="Common area">Common area</option><option value="Building-wide">Building-wide</option>';
+  if(sel) fU.value=sel;
+}
+function updateHint(){
+  var b=fB.value, u=fU.value, c=fC.value, box=document.getElementById("fHint");
+  if(!b){ box.innerHTML=""; return; }
+  var yearAgo = dOff(-365);
+  var same = allTickets().filter(function(t){ return t.b===b && t.cat===c && t.created>yearAgo; });
+  var html="";
+  if(u){
+    var unitSame = same.filter(function(t){return t.unit===u;});
+    if(unitSame.length){
+      html = '<div class="hint warn"><b>Repeat issue:</b> this will be the '+ordn(unitSame.length+1)+' '+esc(c.toLowerCase())+' ticket for '+esc(u)+'. Last one: '+esc(unitSame[0].id)+', '+ago(unitSame[0].created)+(unitSame[0].res?' ('+esc(unitSame[0].res.split(".")[0].toLowerCase())+')':'')+'.</div>';
+    } else if(same.length){
+      html = '<div class="hint">'+bldg(b).name+' had '+same.length+' '+esc(c.toLowerCase())+' ticket'+(same.length>1?'s':'')+' in the last 12 months: '+same.map(function(t){return esc(t.unit)+', '+ago(t.created);}).join("; ")+'.</div>';
+    }
+  } else if(same.length){
+    html = '<div class="hint">'+bldg(b).name+' had '+same.length+' '+esc(c.toLowerCase())+' ticket'+(same.length>1?'s':'')+' in the last 12 months: '+same.map(function(t){return esc(t.unit)+' ('+esc(shortTitle(t).toLowerCase())+', '+ago(t.created)+')';}).join("; ")+'.</div>';
+  }
+  box.innerHTML = html;
+}
+function openModal(b, u, opener){
+  lastFocus = opener || document.activeElement;
+  fB.value = b||""; fillUnits(u); fC.value = "Plumbing"; fP.value="Normal"; fD.value=""; fErr.textContent="";
+  updateHint(); bd.classList.add("open"); (b?fC:fB).focus();
+}
+function closeModal(){ bd.classList.remove("open"); if(lastFocus && lastFocus.focus) lastFocus.focus(); }
+fB.addEventListener("change", function(){ fillUnits(); updateHint(); });
+fU.addEventListener("change", updateHint);
+fC.addEventListener("change", updateHint);
+document.getElementById("mCancel").addEventListener("click", closeModal);
+bd.addEventListener("click", function(e){ if(e.target===bd) closeModal(); });
+document.addEventListener("keydown", function(e){
+  if(!bd.classList.contains("open")) return;
+  if(e.key==="Escape"){ e.preventDefault(); closeModal(); return; }
+  if(e.key==="Tab"){
+    var f = Array.prototype.filter.call(bd.querySelectorAll("select,textarea,button,input"), function(x){return !x.disabled;});
+    var first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+});
+document.getElementById("mForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!fB.value){ fErr.textContent="Choose a building."; fB.focus(); return; }
+  if(!fU.value){ fErr.textContent="Choose a unit, or Common area."; fU.focus(); return; }
+  var d=(fD.value||"").trim();
+  if(!d){ fErr.textContent="Add a short description."; fD.focus(); return; }
+  var t = {id:"T-"+(nextTicket++), b:fB.value, unit:fU.value, cat:fC.value, pri:fP.value, status:"Open", created:new Date(), desc:d.slice(0,800), mine:true, justAdded:true};
+  userTickets.unshift(t);
+  bd.classList.remove("open");
+  ui.mS="active"; ui.mB="all"; ui.mQ="";
+  var rep = repeatLabel(t);
+  var onUnit = /^#unit\//.test(location.hash);
+  if(!onUnit && location.hash!=="#maintenance"){ location.hash="#maintenance"; } else { rerender(); }
+  setTimeout(function(){ var el=document.getElementById("tk-"+t.id); if(el){ el.scrollIntoView({block:"center"}); var btn=el.querySelector("[data-tk]"); if(btn) btn.focus({preventScroll:true}); } }, 80);
+  toast(t.id+" logged"+(rep?" · "+rep:"")+" (sandbox only)");
+});
+
+var tTimer=null;
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tTimer); tTimer=setTimeout(function(){t.classList.remove("show");},4200); }
+
+route();
+})();
+</script>
+</body>
+</html>
