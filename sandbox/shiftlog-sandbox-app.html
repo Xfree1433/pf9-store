@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SHIFTLOG Sandbox · Ridgeline Fabrication</title>
+<meta name="description" content="Sandbox copy of SHIFTLOG loaded with sample shift handoffs for a fictional fab shop. Nothing is saved.">
+<style>
+:root{
+  --paper:#ffffff; --oat:#f7f4f1; --rule:#e3dbd2; --rule-strong:#d1c6ba;
+  --ink:#1a120d; --body:#443931; --muted:#76695e; --faint:#a3978b;
+  --btn:#3b281d; --btn-hover:#2a1c14;
+  --copper:#e07122; --copper-text:#a14c14; --espresso:#211006;
+  --good:#288a26; --warn:#e07122; --bad:#b42318; --mine:#16a34a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--body);background:var(--oat);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--copper-text)}
+h1,h2,h3{color:var(--ink);font-weight:600;letter-spacing:-.03em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sandbox banner */
+.sbx{background:var(--espresso);color:#e9e1d8;font-size:.82rem;padding:7px 16px;text-align:center}
+.sbx a{color:#fff;font-weight:600;white-space:nowrap;margin-left:6px}
+
+/* top bar */
+.top{background:var(--paper);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;text-decoration:none;letter-spacing:-.02em}
+.badge{background:var(--btn);color:#fff;border-radius:8px;padding:3px 7px;font-size:.7rem;font-weight:800;letter-spacing:.5px}
+.co{color:var(--muted);font-size:.88rem;padding-left:12px;border-left:1px solid var(--rule)}
+.top-links{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:.88rem}
+.top-links a{text-decoration:none;font-weight:500}
+.top-links a:hover{text-decoration:underline}
+@media(max-width:640px){.top-links a{display:none}.co{display:none}}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--btn);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;font-size:.92rem}
+.pill:hover{background:var(--btn-hover)}
+.pill.sm{padding:7px 14px;font-size:.85rem}
+.ghost{background:var(--paper);color:var(--ink);border:1px solid var(--rule-strong);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:.85rem}
+.ghost:hover{border-color:var(--btn)}
+.tabs{max-width:1080px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap;font-size:.92rem}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--copper);font-weight:600}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:#efe9e3;color:var(--body);font-size:.74rem;font-weight:600;text-align:center;line-height:18px}
+.cnt.hot{background:#fbe3d0;color:var(--copper-text)}
+
+main{max-width:1080px;margin:0 auto;padding:22px 16px 48px}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vh h1{font-size:1.55rem}
+.vh p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.sec{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--copper-text);font-weight:600;margin:22px 0 8px}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.entry{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.entry.mine{border-top:3px solid var(--mine)}
+.entry.pinned{border-top:3px solid var(--copper);padding:18px 20px}
+.pin-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pin-h h2{font-size:1.1rem}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.84rem;color:var(--muted)}
+.who{color:var(--ink);font-weight:600}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.74rem;font-weight:600;line-height:1.6}
+.sh1{background:#fbeee2;color:#8a4210}
+.sh2{background:#ece6f3;color:#4b3a6b}
+.you{background:#dcfce7;color:#15803d}
+.iss{background:#fde8e6;color:var(--bad);border:0;cursor:pointer}
+.rec{background:#fbe3d0;color:var(--copper-text)}
+.ok{background:#e3f1e2;color:var(--good)}
+.txt{margin:8px 0 10px;color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
+.pinned .txt{font-size:1.02rem;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.mtag{background:var(--oat);border:1px solid var(--rule);border-radius:999px;padding:2px 10px;font-size:.78rem;cursor:pointer;color:var(--body)}
+.mtag:hover{border-color:var(--copper);color:var(--ink)}
+.pin-foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);font-size:.86rem;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;color:var(--copper-text);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+mark{background:#fde7c8;color:var(--ink);padding:0 2px;border-radius:3px}
+
+/* filters */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:18px 0 6px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);font-weight:500}
+select,input[type=text],input[type=search],textarea{background:var(--paper);border:1px solid var(--rule-strong);border-radius:10px;padding:9px 11px;font-size:.95rem;max-width:100%}
+select{padding-right:28px}
+.bar .note{margin-left:auto;font-size:.85rem;color:var(--muted);padding-bottom:9px}
+.day{font-size:.82rem;font-weight:600;color:var(--ink);margin:20px 0 8px;display:flex;align-items:center;gap:10px}
+.day::after{content:"";flex:1;height:1px;background:var(--rule)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);background:var(--paper);border:1px dashed var(--rule-strong);border-radius:16px}
+
+/* search */
+.sbox{position:relative}
+.sbox input{width:100%;font-size:1.05rem;padding:13px 14px}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center;font-size:.85rem;color:var(--muted)}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px;font-size:.9rem}
+.seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:999px;overflow:hidden}
+.seg button{background:var(--paper);border:0;padding:6px 12px;font-size:.82rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn);color:#fff}
+.timeline .entry{position:relative;margin-left:18px}
+.timeline .entry::before{content:"";position:absolute;left:-15px;top:20px;width:9px;height:9px;border-radius:50%;background:var(--copper)}
+.timeline{border-left:2px solid var(--rule);padding-left:0;margin-left:4px}
+
+/* issues */
+.issue{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--warn);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.issue.high{border-left-color:var(--bad)}
+.issue.mine{border-top:3px solid var(--mine)}
+.issue.done{border-left-color:var(--good);opacity:.85}
+.issue-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.issue h3{font-size:1.05rem}
+.issue p{margin:6px 0 10px}
+.issue .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mlist{margin:10px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.mlist li{padding:8px 0;border-bottom:1px solid var(--rule);font-size:.88rem}
+.mlist .mm{color:var(--muted);font-size:.8rem}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:1.5rem;color:var(--ink);letter-spacing:-.03em;font-weight:600}
+.stat span{font-size:.8rem;color:var(--muted)}
+
+/* machines */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mcard{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.mcard.has{border-top:3px solid var(--copper)}
+.mcard h3{font-size:1rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mcard .n{font-size:.85rem;color:var(--muted)}
+.mcard .last{font-size:.88rem;color:var(--body);flex:1}
+.mcard .last small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:2px}
+
+/* write */
+.wcard{background:var(--paper);border:1px solid var(--rule);border-top:3px solid var(--copper);border-radius:16px;padding:20px;max-width:720px}
+.row{margin-bottom:16px}
+.row>label,.row>.lbl{display:block;font-weight:600;color:var(--ink);font-size:.92rem;margin-bottom:6px}
+.row .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.row input[type=text],.row select,.row textarea{width:100%}
+textarea{min-height:130px;resize:vertical}
+.mpick{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.mpick label{display:inline-flex;align-items:center;gap:6px;background:var(--oat);border:1px solid var(--rule);border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+.mpick input{accent-color:var(--btn)}
+.mpick label:has(input:checked){background:#fbeee2;border-color:var(--copper);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--ink)}
+.chk input{margin-top:4px;accent-color:var(--btn);width:16px;height:16px}
+.err{color:var(--bad);font-size:.86rem;margin:0 0 12px}
+.wacts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--espresso);color:#fff;padding:11px 18px;border-radius:12px;font-size:.9rem;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+
+footer{background:var(--espresso);color:#c9bdb1;padding:26px 16px;font-size:.86rem}
+.foot{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+footer a{color:#efe6dc}
+footer b{color:#fff;font-weight:600}
+@media(max-width:560px){
+  .summary{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .stat{padding:10px}
+  .stat b{font-size:1.2rem}
+  .bar .note{margin-left:0;width:100%;padding-bottom:0}
+  .fld{flex:1 1 140px}
+  .fld select{width:100%}
+  .entry.pinned{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="sbx">Sandbox · No card · No email · Nothing saved — your changes vanish when you close the tab <a href="/?product=SHIFTLOG">SHIFTLOG is $29/mo flat →</a></div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="Plainspoken Foundry Nine store home"><span class="badge">PF9</span><span>SHIFTLOG</span></a>
+    <span class="co">Ridgeline Fabrication</span>
+    <div class="top-links">
+      <a href="shiftlog-sandbox.html">About this sandbox</a>
+      <a href="/">PF9 store</a>
+      <button type="button" class="pill sm" data-go="write">+ Write handoff</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="SHIFTLOG views">
+    <button type="button" class="tab" data-go="feed">Feed <span class="cnt" id="c-feed"></span></button>
+    <button type="button" class="tab" data-go="search">Search</button>
+    <button type="button" class="tab" data-go="issues">Open Issues <span class="cnt hot" id="c-issues"></span></button>
+    <button type="button" class="tab" data-go="machines">Machines <span class="cnt" id="c-mach"></span></button>
+    <button type="button" class="tab" data-go="write">Write handoff</button>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="foot">
+    <div><span class="badge">PF9</span> &nbsp;Plainspoken Foundry Nine</div>
+    <div><b>Flat pricing</b> · <b>30-day free trial</b> · <b>Cancel anytime</b></div>
+    <div><a href="shiftlog-sandbox.html">About this sandbox</a> · <a href="/">Store</a> · <a href="mailto:support@plainspokenfoundrynine.com">support@plainspokenfoundrynine.com</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- reference data ---------- */
+var MACHINES=['CNC Mill #1','CNC Mill #2','CNC Lathe','Hydraulic Press','Press Brake','Weld Bay 1','Weld Bay 2','Powder Coat Line','Saw','Deburr/Finish Bench','Forklift'];
+var GEN_MACHINES=MACHINES.filter(function(m){return m!=='Hydraulic Press';});
+var SHIFT={1:{name:'First shift',short:'1st shift',hours:'6:00a-2:30p'},2:{name:'Second shift',short:'2nd shift',hours:'2:30p-11:00p'}};
+var CNC=['CNC Mill #1','CNC Mill #2','CNC Lathe','Deburr/Finish Bench'];
+var P={
+  dale:{n:'Dale Kowalski',r:'1st Shift Supervisor',sup:1},
+  rosa:{n:'Rosa Mendez',r:'CNC Machinist',m:CNC},
+  priya:{n:'Priya Nair',r:'Press & Brake Operator',m:['Press Brake','Saw','Deburr/Finish Bench']},
+  luis:{n:'Luis Ortega',r:'Powder Coat Lead',m:['Powder Coat Line']},
+  tom:{n:'Tom Avery',r:'Welder',m:['Weld Bay 1','Weld Bay 2']},
+  jordan:{n:'Jordan Pike',r:'2nd Shift Supervisor',sup:1},
+  keisha:{n:'Keisha Bryant',r:'CNC Machinist',m:CNC},
+  eli:{n:'Eli Tran',r:'Maintenance Tech',maint:1},
+  sam:{n:'Sam Whitfield',r:'Welder',m:['Weld Bay 1','Weld Bay 2']},
+  casey:{n:'Casey Morrow',r:'Material Handler',m:['Forklift','Saw']}
+};
+var ROSTER={1:['dale','rosa','priya','luis','tom','dale'],2:['jordan','keisha','eli','sam','casey','jordan']};
+
+var J={
+  cnc:['J-24130 manifold blocks','J-24144 hinge tabs','J-24158 bushings','J-24153 mounting rails'],
+  form:['J-24117 brackets','J-24122 enclosures','J-24150 guard panels'],
+  weld:['J-24135 handrail sections','J-24141 base plates','J-24150 guard panels','J-24122 enclosures'],
+  coat:['J-24117 brackets','J-24135 handrail sections','J-24150 guard panels','J-24122 enclosures'],
+  saw:['J-24135 handrail sections','J-24153 mounting rails','J-24141 base plates'],
+  fin:['J-24117 brackets','J-24144 hinge tabs','J-24141 base plates']
+};
+var MI={
+  'CNC Mill #1':{j:J.cnc,c:['end mills on the roughing op','the vise jaws for the hinge tab setup','the coolant filter'],k:'coolant concentration, topped it off'},
+  'CNC Mill #2':{j:J.cnc,c:['end mills on the finishing op','the fixture plate for the manifold blocks','the coolant filter'],k:'coolant concentration, topped it off'},
+  'CNC Lathe':{j:J.cnc,c:['inserts on the OD turning tool','the parting blade','the boring bar insert'],k:'bar feeder alignment, all good'},
+  'Press Brake':{j:J.form,c:['the punch and die to the 1 in. V for 3/16 plate','upper tooling for the enclosure bends','to the gooseneck punch for the guard panels'],k:'the first two bends with a protractor, both in tolerance'},
+  'Weld Bay 1':{j:J.weld,c:['contact tips and nozzle','the .035 wire spool','the gas bottle, 75/25 is full again'],k:'the gas flow at the gun, 30 cfh'},
+  'Weld Bay 2':{j:J.weld,c:['contact tips and nozzle','the .045 wire spool','the ground clamp, old one was cracked'],k:'the gas flow at the gun, 30 cfh'},
+  'Powder Coat Line':{j:J.coat,c:['booth filters','the gun tip on the manual booth','the pretreat rinse water'],k:'mil thickness on the first rack, 2.5 to 3, good'},
+  'Saw':{j:J.saw,c:['the blade, old one was dull','the chip brush','the coolant in the saw sump'],k:'the length stop against a tape, dead on'},
+  'Deburr/Finish Bench':{j:J.fin,c:['sanding belts, 80 and 120 grit','the flap wheels','the belt on the edge sander'],k:'the dust collector bin, emptied it'},
+  'Forklift':{j:[],c:['the propane tank'],k:'the forks for cracks, all good'}
+};
+var MATS=['11 ga CRS sheet','3/16 in. HR plate','2x2x1/8 square tube','1 in. 6061 round bar','.035 ER70S-6 wire','black texture powder','gloss white powder','5/16 in. hardware kits','1-1/2 in. sched 40 pipe'];
+
+/* ---------- seeded random so every load is identical ---------- */
+var seed=41730;
+function R(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+function pick(a){return a[Math.floor(R()*a.length)];}
+function ri(a,b){return a+Math.floor(R()*(b-a+1));}
+function picks(a,n){var c=a.slice(),o=[];while(o.length<n&&c.length){o.push(c.splice(Math.floor(R()*c.length),1)[0]);}return o;}
+
+/* ---------- dates (all relative to today) ---------- */
+var T0=new Date();T0.setHours(0,0,0,0);
+function at(day,h,m){var d=new Date(T0);d.setDate(d.getDate()+day);d.setHours(h,m,0,0);return d;}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dayDiff(d){var a=new Date(d);a.setHours(0,0,0,0);return Math.round((a-T0)/864e5);}
+function fmtDay(d){var k=dayDiff(d);if(k===0)return 'Today';if(k===-1)return 'Yesterday';return DOW[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate();}
+function fmtTime(d){var h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+(m<10?'0':'')+m+(h<12?' AM':' PM');}
+function fmtWhen(d){return fmtDay(d)+', '+fmtTime(d);}
+function ago(d){var k=-dayDiff(d);return k<=0?'today':k===1?'1 day':k+' days';}
+
+/* ---------- hand-written entries ---------- */
+/* [day, shift, slot, author, machines, hour, minute, text, issueId] */
+var H=[
+[-21,1,0,'dale',['CNC Mill #1','CNC Mill #2'],9,35,'Started the J-24130 manifold block run today. 120 pcs total, split across both mills. Setup sheets and the first-article report are in the binder at Mill #1.'],
+[-19,1,0,'priya',['Hydraulic Press'],10,12,'Small seal weep at the hydraulic press main cylinder rod, left side. Wiped it down and put a drip pan under it. Not dripping on parts. Keep an eye on it.'],
+[-17,1,1,'rosa',['CNC Mill #1'],14,18,'New hire Devon Hale started today on first shift, shadowing me on Mill #1. Walked through setup sheets, tool offsets, work holding and lockout/tagout. Ran a first article with me watching. Good questions all day. Shadowing again tomorrow, then the lathe on Thursday.'],
+[-16,2,1,'eli',['Hydraulic Press'],22,41,'Topped off hydraulic fluid on the press, about 2 qts of AW-46. Level was at the bottom of the sight glass. The rod seal weep is still there, drip pan is catching it.'],
+[-15,2,0,'keisha',['CNC Mill #2'],19,4,'Mill #2 spindle had a high-pitched whine above 8,000 rpm for about ten minutes on the aluminum job, then it went away. Probably nothing, but noting it.'],
+[-13,1,1,'priya',['Hydraulic Press'],14,22,'Press has a knock under load on the 3/8 plate jobs, right at bottom of stroke. Hydraulic pressure gauge holds steady at 2,400 psi. Ran it at reduced tonnage to finish J-24141, 64 of 64 done. Somebody from maintenance should listen to it.'],
+[-12,1,0,'luis',['Powder Coat Line'],9,48,'Oven zone 2 reading 370 on a 400 setpoint this morning. Zones 1 and 3 fine. Added 5 min of dwell and parts passed the rub test.'],
+[-11,1,1,'dale',['Hydraulic Press'],14,15,'Walked the press with maintenance. Ordered a rod seal kit and a replacement hydraulic return hose, PO 4471, ETA next Tuesday. Until then keep tonnage at 80% and watch the drip pan.'],
+[-10,2,1,'jordan',['Saw','Weld Bay 1'],22,47,'Second shift handoff. Short on 2x2x1/8 square tube, 4 sticks left and the handrail job needs 18. Purchasing has it on order for Thursday. Swapped the saw to the base plate job so it stays busy. Weld Bay 1 ran clean.'],
+[-9,1,0,'rosa',['CNC Mill #2'],10,26,'Heard the spindle noise on Mill #2 again around 10am, same whine as last week. Backed down to 7,500 rpm on the aluminum job and it stopped.'],
+[-8,1,1,'luis',['Powder Coat Line'],14,9,'Zone 2 on the oven ran cold again, 360 most of the shift. Opened an issue. Keep the longer dwell and do a rub test on the first rack of every color.','zone2'],
+[-7,2,1,'eli',['Hydraulic Press'],22,38,'PM completed on the hydraulic press: return filter changed, fluid sampled and sent out, all fittings re-torqued, accumulator precharge checked. The knock is coming from the cylinder, not the frame. The seal kit should fix both.'],
+[-6,1,1,'priya',['Press Brake'],14,20,'Back-gauge finger on the press brake is torn, right side. Bending with the left finger only and checking flange length on every part. Opened an issue.','gauge'],
+[-5,2,1,'keisha',['CNC Mill #2'],22,44,'Mill #2 spindle whine came back during finishing passes, louder than before. Told Jordan. Logged it as an open issue so maintenance sees it in the morning.','spindle'],
+[-4,1,1,'dale',['Hydraulic Press'],14,24,'Seal kit and return hose came in. Maintenance installed the new rod seals and the hydraulic hose over lunch, bled the system, and ran 20 test cycles at full tonnage. No weep, no knock. Press is back to 100%.'],
+[-3,1,0,'dale',['CNC Mill #2'],9,10,'Maintenance checked Mill #2: spindle warmup cycle normal, no vibration alarm, belt tension good. Could not reproduce it cold. Keep it under 7,500 rpm until a service tech can come out.'],
+[-3,1,1,'rosa',['CNC Lathe'],14,11,'Chuck key for the lathe is missing. Not on the magnet, not in the drawer. Borrowed the one from the toolroom, it has to go back at end of shift. Opened an issue.','chuck'],
+[-2,1,1,'priya',['Hydraulic Press'],14,17,'Hydraulic press ran the full shift on the J-24117 brackets, 340 pcs, dry under the cylinder all day. Pulled the drip pan. Calling the seal job done.'],
+[-2,2,0,'casey',['Forklift'],16,52,'Forklift horn is dead. Fuse is fine, so probably the button or the horn itself. Opened an issue. Extra care at the aisle ends.','horn'],
+[-2,2,1,'jordan',['Forklift','Saw'],22,51,'NEAR-MISS WRITEUP: About 9:40pm the forklift was backing out of aisle 3 with a bundle of 20 ft tube while the saw operator stepped into the aisle to grab offcuts. No contact, about 4 ft apart. The horn could not be sounded (still dead). Stopped work and talked it through with both people. Until the horn is fixed: spotter required in aisle 3, and the saw side of the aisle stays clear during moves. Writeup filed with the safety committee.'],
+[-1,1,0,'rosa',['CNC Lathe'],9,55,'Still no chuck key on the lathe. Checked the scrap bins and under the chip conveyor. Using the toolroom key again.'],
+[-1,1,1,'dale',['Press Brake','Powder Coat Line','Deburr/Finish Bench'],14,21,'First shift handoff. Press brake still on the left back-gauge finger, replacement finger is ordered. Powder coat zone 2 at 365, dwell still extended. Lathe chuck key still missing. 220 brackets through deburr and staged for coat.'],
+[-1,2,1,'jordan',['CNC Mill #2','Press Brake','Powder Coat Line','Forklift'],22,50,'Second shift handoff. CNC Mill #2: spindle is making that noise again. Started around 9:15 once it was warm, same whine as before but louder. Finished 48 of 60 manifold blocks at 7,000 rpm, the other 12 are on the cart with the traveler. Please do not run Mill #2 over 7,000 rpm until maintenance listens to it first thing.\n\nPress brake: still bending on the left back-gauge finger only. Powder coat: zone 2 sat at 360 again, parts cured fine with the long dwell. Forklift horn still dead, spotter rule in aisle 3 stays. Weld Bay 1 and 2 ran clean.']
+];
+
+/* ---------- generated shift noise ---------- */
+function prodLine(m){
+  var i=MI[m];
+  if(m==='Forklift')return pick(['Forklift: moved '+ri(6,18)+' bundles from receiving to the saw rack.','Forklift: unloaded the steel truck, '+ri(8,22)+' bundles put away and tagged.','Forklift: staged '+ri(4,10)+' pallets of finished parts at shipping.']);
+  var job=pick(i.j),t=pick([24,40,60,80,120,150,200]),n=ri(Math.round(t*.3),t);
+  return pick([
+    m+': '+n+' of '+t+' '+job+' done.',
+    'Ran '+job+' on '+m+', '+n+' pcs done, '+(t-n)+' left for next shift.',
+    m+' on '+job+', '+n+' pcs. Traveler is on the cart.',
+    m+' finished '+job+', all '+t+' pcs, moved to the next station.'
+  ]);
+}
+function extraLine(m){
+  var i=MI[m];
+  var r=R();
+  if(r<.22)return m+': changed '+pick(i.c)+'.';
+  if(r<.34)return m+': checked '+i.k+'.';
+  if(r<.48)return 'Short on '+pick(MATS)+', '+ri(2,8)+' left on the rack. Purchasing knows.';
+  if(r<.60&&i.j.length)return 'First article on '+pick(i.j)+' passed, released to run.';
+  if(r<.70&&i.j.length)return 'Area around '+m+' cleaned up, scrap bins emptied.';
+  if(r<.80&&i.j.length)return 'Next up on '+m+': '+pick(i.j)+'. Setup sheet is in the binder.';
+  if(r<.88&&i.j.length)return 'Scrapped '+ri(1,3)+' pcs for a burr at the hole, added a step at deburr.';
+  return 'Nothing else to hand off on '+m+'.';
+}
+/* days an open issue was already affecting a machine, so no "ran clean" there */
+var DIRTY={'Forklift':-2,'Press Brake':-6,'Powder Coat Line':-12,'CNC Mill #2':-5,'CNC Lathe':-3};
+function clean(m,day){return !(m in DIRTY&&day>=DIRTY[m]);}
+function genEntry(day,shift,slot){
+  var who=pick(ROSTER[shift]),p=P[who],ms,lines=[];
+  if(p.sup){
+    ms=picks(GEN_MACHINES,ri(2,3));
+    if(slot===1)lines.push(SHIFT[shift].name+' handoff.');
+    ms.forEach(function(m){lines.push(R()<.3&&clean(m,day)?m+' ran clean all shift.':prodLine(m));});
+    if(R()<.35)lines.push(extraLine(ms[0]));
+    if(slot===1)lines.push('Headcount '+ri(16,19)+' of 19.');
+  }else if(p.maint){
+    ms=picks(GEN_MACHINES,1);
+    lines.push(pick(['PM checklist done on ','Monthly PM done on ','Greased and inspected '])+ms[0]+': guards, e-stops and lockout points checked.');
+    if(R()<.5)lines.push(extraLine(ms[0]));
+    if(R()<.3)lines.push('No downtime.');
+  }else{
+    ms=picks(p.m,R()<.25?2:1);
+    var r=R();
+    if(r<.22&&clean(ms[0],day)){lines.push(ms[0]+' ran clean all shift.');}
+    else{lines.push(prodLine(ms[0]));}
+    var k=ri(0,2);
+    for(var x=0;x<k;x++)lines.push(extraLine(pick(ms)));
+    if(ms[1])lines.push(prodLine(ms[1]));
+  }
+  var seen={},tail=[];
+  lines=lines.filter(function(l){if(seen[l])return false;seen[l]=1;if(/^Nothing else|^Headcount/.test(l)){tail.push(l);return false;}return true;}).concat(tail.sort());
+  var times=shift===1?(slot===0?[ri(8,11),ri(0,59)]:[14,ri(5,26)]):(slot===0?[ri(17,20),ri(0,59)]:[22,ri(34,55)]);
+  return {day:day,shift:shift,slot:slot,author:who,machines:ms,h:times[0],mi:times[1],text:lines.join(' ')};
+}
+
+var ENTRIES=[],uid=0;
+(function build(){
+  var hmap={};
+  H.forEach(function(h){hmap[h[0]+'|'+h[1]+'|'+h[2]]={day:h[0],shift:h[1],slot:h[2],author:h[3],machines:h[4],h:h[5],mi:h[6],text:h[7],issue:h[8]||null};});
+  for(var d=-21;d<=-1;d++){for(var s=1;s<=2;s++){for(var sl=0;sl<2;sl++){
+    var e=hmap[d+'|'+s+'|'+sl]||genEntry(d,s,sl);
+    e.id='e'+(++uid);e.date=at(e.day,e.h,e.mi);e.name=P[e.author].n;e.role=P[e.author].r;e.mine=false;
+    ENTRIES.push(e);
+  }}}
+  ENTRIES.sort(function(a,b){return b.date-a.date;});
+})();
+var LATEST=ENTRIES.filter(function(e){return e.day===-1&&e.shift===2&&e.slot===1;})[0];
+var MINE=[];
+function all(){return MINE.concat(ENTRIES);}
+
+/* ---------- open issues ---------- */
+function hasM(e,m){return e.machines.indexOf(m)>-1;}
+var ISSUES=[
+  {id:'spindle',title:'CNC Mill #2 spindle noise',machine:'CNC Mill #2',sev:'high',recurring:true,day:-5,by:'Keisha Bryant',detail:'High-pitched whine from the spindle once warm, worse above 7,500 rpm. Maintenance could not reproduce it cold. Running at reduced rpm until a service tech looks at it.',match:function(e){return hasM(e,'CNC Mill #2')&&/spindle/i.test(e.text);}},
+  {id:'gauge',title:'Press brake back-gauge finger torn',machine:'Press Brake',sev:'med',day:-6,by:'Priya Nair',detail:'Right back-gauge finger torn. Bending on the left finger only and checking every flange. Replacement finger ordered.',match:function(e){return /back-gauge/i.test(e.text);}},
+  {id:'zone2',title:'Powder coat oven zone 2 running cold',machine:'Powder Coat Line',sev:'med',day:-8,by:'Luis Ortega',detail:'Zone 2 reads 360-370 on a 400 setpoint. Extended dwell and rub test on the first rack of every color as a workaround.',match:function(e){return /zone 2/i.test(e.text);}},
+  {id:'chuck',title:'Missing chuck key on the lathe',machine:'CNC Lathe',sev:'low',day:-3,by:'Rosa Mendez',detail:'Lathe chuck key missing. Borrowing the toolroom key each shift, which has to be returned at end of shift.',match:function(e){return /chuck key/i.test(e.text);}},
+  {id:'horn',title:'Forklift horn dead',machine:'Forklift',sev:'high',day:-2,by:'Casey Morrow',detail:'Horn does not sound, fuse checked OK. Tied to the aisle 3 near-miss. Spotter required in aisle 3 until fixed.',match:function(e){return /horn/i.test(e.text);}}
+];
+ISSUES.forEach(function(i){i.date=at(i.day,12,0);i.resolved=false;i.mine=false;i.open=false;});
+function issueById(id){for(var i=0;i<ISSUES.length;i++)if(ISSUES[i].id===id)return ISSUES[i];return null;}
+function openIssues(){return ISSUES.filter(function(i){return !i.resolved;});}
+function mentions(iss){return all().filter(iss.match).sort(function(a,b){return a.date-b.date;});}
+
+/* ---------- state ---------- */
+var S={view:'feed',shift:'all',machine:'all',q:'',order:'old'};
+var main=document.getElementById('main');
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function terms(q){return q.toLowerCase().split(/\s+/).filter(Boolean);}
+function hl(text,ts){
+  var h=esc(text);if(!ts||!ts.length)return h;
+  var re=new RegExp('('+ts.map(function(t){return reEsc(esc(t));}).sort(function(a,b){return b.length-a.length;}).join('|')+')','gi');
+  return h.replace(re,'<mark>$1</mark>');
+}
+function opt(v,label,cur){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(label)+'</option>';}
+function plural(n,w){return n+' '+(n===1?w:(/[^aeiou]y$/.test(w)?w.slice(0,-1)+'ies':w+'s'));}
+
+function entryHTML(e,o){
+  o=o||{};
+  var iss=e.issue?issueById(e.issue):null;
+  var h='<article class="entry'+(e.mine?' mine':'')+(o.pinned?' pinned':'')+'" id="'+e.id+'" tabindex="-1">';
+  if(o.pinned){
+    h+='<div class="pin-h"><h2>Latest handoff</h2><span class="chip sh2">Second shift, last night</span></div>';
+  }
+  h+='<div class="meta"><span class="chip sh'+e.shift+'">'+SHIFT[e.shift].short+'</span><span class="who">'+esc(e.name)+'</span><span>'+esc(e.role)+'</span><span>'+fmtWhen(e.date)+'</span>';
+  if(e.mine)h+='<span class="chip you">You added this</span>';
+  if(iss)h+='<button type="button" class="chip iss" data-go="issues" title="Go to Open Issues">'+(iss.resolved?'Issue resolved':'Opened an issue')+'</button>';
+  h+='</div><p class="txt">'+hl(e.text,o.ts)+'</p>';
+  if(e.machines.length){
+    h+='<div class="tags">'+e.machines.map(function(m){return '<button type="button" class="mtag" data-machine="'+esc(m)+'" aria-label="Show all entries for '+esc(m)+'">'+esc(m)+'</button>';}).join('')+'</div>';
+  }
+  if(o.pinned){
+    var sp=issueById('spindle'),n=mentions(sp).length;
+    h+='<div class="pin-foot">Linked open issue: <b>'+esc(sp.title)+'</b> '+(sp.resolved?'<span class="chip ok">resolved</span>':'<span class="chip rec">recurring</span>')+' mentioned in '+plural(n,'handoff')+'. <button type="button" class="linkbtn" data-search="spindle">See the history</button></div>';
+  }
+  return h+'</article>';
+}
+
+/* ---------- views ---------- */
+function vFeed(){
+  var list=ENTRIES.filter(function(e){
+    return (S.shift==='all'||String(e.shift)===S.shift)&&(S.machine==='all'||hasM(e,S.machine));
+  });
+  var h='<div class="vh"><div><h1>Shift log</h1><p>Ridgeline Fabrication · First 6:00a-2:30p · Second 2:30p-11:00p · '+ENTRIES.length+' handoffs in the last three weeks</p></div><button type="button" class="pill" data-go="write">+ Write handoff</button></div>';
+  if(MINE.length){
+    h+='<div class="sec">Added this session</div>'+MINE.map(function(e){return entryHTML(e);}).join('');
+  }
+  h+=entryHTML(LATEST,{pinned:true});
+  h+='<div class="bar"><div class="fld"><label for="f-shift">Shift</label><select id="f-shift">'+opt('all','All shifts',S.shift)+opt('1','First (6:00a-2:30p)',S.shift)+opt('2','Second (2:30p-11:00p)',S.shift)+'</select></div>';
+  h+='<div class="fld"><label for="f-mach">Machine</label><select id="f-mach">'+opt('all','All machines',S.machine)+MACHINES.map(function(m){return opt(m,m,S.machine);}).join('')+'</select></div>';
+  if(S.shift!=='all'||S.machine!=='all')h+='<button type="button" class="ghost" id="f-clear">Clear filters</button>';
+  h+='<div class="note">Showing '+list.length+' of '+ENTRIES.length+' entries</div></div>';
+  if(!list.length){h+='<div class="empty">No handoffs match that shift and machine. <button type="button" class="linkbtn" id="f-clear2">Clear filters</button></div>';}
+  var last='';
+  list.forEach(function(e){
+    var d=fmtDay(e.date);
+    if(d!==last){h+='<div class="day">'+d+'</div>';last=d;}
+    h+=entryHTML(e);
+  });
+  main.innerHTML=h;
+  var fs=document.getElementById('f-shift'),fm=document.getElementById('f-mach');
+  fs.onchange=function(){S.shift=fs.value;render(true,'f-shift');};
+  fm.onchange=function(){S.machine=fm.value;render(true,'f-mach');};
+  ['f-clear','f-clear2'].forEach(function(id){var b=document.getElementById(id);if(b)b.onclick=function(){S.shift='all';S.machine='all';render(true,'f-shift');};});
+}
+
+function vSearch(){
+  var h='<div class="vh"><div><h1>Search</h1><p>Live full-text search across every handoff. Results read like a maintenance history, oldest first.</p></div></div>';
+  h+='<div class="sbox"><label class="sr" for="q">Search handoffs</label><input type="search" id="q" placeholder="Search every handoff, try hydraulic" value="'+esc(S.q)+'" autocomplete="off"></div>';
+  h+='<div class="sugs"><span>Try:</span>'+['hydraulic','spindle','near-miss','short on','zone 2','Devon'].map(function(s){return '<button type="button" class="mtag" data-search="'+esc(s)+'">'+esc(s)+'</button>';}).join('')+'</div>';
+  h+='<div id="results"></div>';
+  main.innerHTML=h;
+  var q=document.getElementById('q');
+  q.oninput=function(){S.q=q.value;results();};
+  results();
+}
+function results(){
+  var box=document.getElementById('results');if(!box)return;
+  var ts=terms(S.q);
+  if(!ts.length){box.innerHTML='<div class="empty">Type a word or two. Every entry with all of your words shows up here, highlighted.<br>Start with <button type="button" class="linkbtn" data-search="hydraulic">hydraulic</button> to see the press history.</div>';return;}
+  var r=all().filter(function(e){var s=(e.text+' '+e.name).toLowerCase();return ts.every(function(t){return s.indexOf(t)>-1;});});
+  r.sort(function(a,b){return S.order==='old'?a.date-b.date:b.date-a.date;});
+  var h='<div class="rhead"><b>'+plural(r.length,'entry')+' '+(r.length===1?'mentions':'mention')+' "'+esc(S.q.trim())+'"</b><span class="seg" role="group" aria-label="Sort order"><button type="button" data-order="old" aria-pressed="'+(S.order==='old')+'">Oldest first</button><button type="button" data-order="new" aria-pressed="'+(S.order==='new')+'">Newest first</button></span></div>';
+  if(!r.length)h+='<div class="empty">Nothing in the last three weeks mentions that. Try a machine name or a part, like "bracket".</div>';
+  else h+='<div class="timeline">'+r.map(function(e){return entryHTML(e,{ts:ts});}).join('')+'</div>';
+  box.innerHTML=h;
+}
+
+function issueHTML(i){
+  var ms=mentions(i);
+  var h='<div class="issue'+(i.sev==='high'?' high':'')+(i.mine?' mine':'')+(i.resolved?' done':'')+'" id="iss-'+i.id+'">';
+  h+='<div class="issue-h"><div><h3>'+esc(i.title)+'</h3><div class="meta" style="margin-top:4px"><button type="button" class="mtag" data-machine="'+esc(i.machine)+'">'+esc(i.machine)+'</button><span>Opened by '+esc(i.by)+', '+fmtDay(i.date)+'</span>';
+  if(!i.resolved)h+='<span>open '+ago(i.date)+'</span>';
+  if(i.recurring&&!i.resolved)h+='<span class="chip rec">Recurring</span>';
+  if(i.sev==='high'&&!i.resolved)h+='<span class="chip iss" style="cursor:default">Priority</span>';
+  if(i.resolved)h+='<span class="chip ok">Resolved this session</span>';
+  if(i.mine)h+='<span class="chip you">You added this</span>';
+  h+='</div></div></div><p>'+esc(i.detail)+'</p><div class="acts">';
+  h+=i.resolved?'<button type="button" class="ghost" data-reopen="'+i.id+'">Reopen</button>':'<button type="button" class="pill sm" data-resolve="'+i.id+'">Mark resolved</button>';
+  h+='<button type="button" class="linkbtn" data-toggle="'+i.id+'" aria-expanded="'+i.open+'">Mentioned in '+plural(ms.length,'handoff')+(i.open?' (hide)':'')+'</button></div>';
+  if(i.open){
+    h+='<ul class="mlist">'+ms.map(function(e){return '<li><div class="mm">'+fmtWhen(e.date)+' · '+esc(e.name)+' · '+SHIFT[e.shift].short+(e.mine?' · You added this':'')+'</div>'+esc(e.text.length>220?e.text.slice(0,217)+'...':e.text)+'</li>';}).join('')+'</ul>';
+  }
+  return h+'</div>';
+}
+function vIssues(){
+  var op=openIssues(),done=ISSUES.filter(function(i){return i.resolved;});
+  var hi=op.filter(function(i){return i.sev==='high';}).length;
+  var oldest=op.reduce(function(m,i){return Math.max(m,-dayDiff(i.date));},0);
+  var h='<div class="vh"><div><h1>Open issues</h1><p>What the morning meeting runs from. Mark one resolved and it drops off the list (memory only).</p></div></div>';
+  h+='<div class="summary"><div class="stat"><b>'+op.length+'</b><span>open</span></div><div class="stat"><b style="color:var(--bad)">'+hi+'</b><span>priority</span></div><div class="stat"><b>'+oldest+'d</b><span>oldest open</span></div></div>';
+  if(!op.length)h+='<div class="empty">Nothing open. That never happens on a real floor, but enjoy it. Reopen one below or write a handoff with the open-issue box checked.</div>';
+  var ord={high:0,med:1,low:2};
+  op.slice().sort(function(a,b){return (b.mine-a.mine)||(ord[a.sev]-ord[b.sev])||(a.date-b.date);}).forEach(function(i){h+=issueHTML(i);});
+  if(done.length){h+='<div class="sec">Resolved this session</div>';done.forEach(function(i){h+=issueHTML(i);});}
+  main.innerHTML=h;
+}
+
+function vMachines(){
+  var h='<div class="vh"><div><h1>Machines</h1><p>Every machine on the floor, how often it comes up in handoffs, and the last thing anyone wrote about it.</p></div></div><div class="mgrid">';
+  MACHINES.forEach(function(m){
+    var es=all().filter(function(e){return hasM(e,m);}).sort(function(a,b){return b.date-a.date;});
+    var oi=openIssues().filter(function(i){return i.machine===m;}).length;
+    var l=es[0];
+    h+='<div class="mcard'+(oi?' has':'')+'"><h3><span>'+esc(m)+'</span>'+(oi?'<span class="chip rec">'+plural(oi,'open issue')+'</span>':'<span class="chip ok">no issues</span>')+'</h3>';
+    h+='<div class="n">'+plural(es.length,'entry')+' in 3 weeks</div>';
+    h+='<div class="last">'+(l?'<small>Last note · '+fmtWhen(l.date)+' · '+esc(l.name)+'</small>'+esc(l.text.length>150?l.text.slice(0,147)+'...':l.text):'<small>No notes yet</small>')+'</div>';
+    h+='<button type="button" class="ghost" data-machine="'+esc(m)+'">View entries</button></div>';
+  });
+  main.innerHTML=h+'</div>';
+}
+
+var draft={name:'',shift:null,machines:[],issue:false,title:'',text:''};
+function vWrite(){
+  var now=new Date(),mins=now.getHours()*60+now.getMinutes();
+  if(!draft.shift)draft.shift=(mins>=360&&mins<870)?'1':'2';
+  var h='<div class="vh"><div><h1>Write a handoff</h1><p>What does the next shift need to know? It goes to the top of the feed. Nothing is saved when you close the tab.</p></div></div>';
+  h+='<div class="wcard"><div id="w-err" class="err" role="alert"></div>';
+  h+='<div class="row"><label for="w-name">Your name</label><input type="text" id="w-name" maxlength="40" placeholder="Sandbox visitor" value="'+esc(draft.name)+'"></div>';
+  h+='<div class="row"><label for="w-shift">Shift</label><select id="w-shift">'+opt('1','First shift (6:00a-2:30p)',draft.shift)+opt('2','Second shift (2:30p-11:00p)',draft.shift)+'</select></div>';
+  h+='<div class="row"><fieldset class="mpick" style="display:block"><legend class="lbl" style="font-weight:600;color:var(--ink);font-size:.92rem;margin-bottom:6px;padding:0">Machines (tag one or more)</legend><div class="mpick">'+MACHINES.map(function(m,ix){return '<label><input type="checkbox" value="'+esc(m)+'" id="wm'+ix+'"'+(draft.machines.indexOf(m)>-1?' checked':'')+'>'+esc(m)+'</label>';}).join('')+'</div></fieldset></div>';
+  h+='<div class="row"><label for="w-text">Handoff note</label><textarea id="w-text" maxlength="2000" placeholder="e.g. Mill #1 ran clean. 40 of 60 brackets done, rest on the cart. Short on 11 ga sheet.">'+esc(draft.text)+'</textarea></div>';
+  h+='<div class="row"><label class="chk"><input type="checkbox" id="w-issue"'+(draft.issue?' checked':'')+'>Flag this as an open issue (adds it to Open Issues)</label>';
+  h+='<div id="w-tw" style="margin-top:10px;'+(draft.issue?'':'display:none')+'"><label for="w-title" class="sr">Issue title</label><input type="text" id="w-title" maxlength="80" placeholder="Short issue title, e.g. Saw length stop drifting" value="'+esc(draft.title)+'" style="width:100%"><div class="hint">Leave blank and the first line of your note is used.</div></div></div>';
+  h+='<div class="wacts"><button type="button" class="pill" id="w-post">Post handoff</button><button type="button" class="ghost" data-go="feed">Cancel</button></div></div>';
+  main.innerHTML=h;
+  function sync(){
+    draft.name=document.getElementById('w-name').value;
+    draft.shift=document.getElementById('w-shift').value;
+    draft.text=document.getElementById('w-text').value;
+    draft.issue=document.getElementById('w-issue').checked;
+    draft.title=document.getElementById('w-title').value;
+    draft.machines=Array.prototype.slice.call(main.querySelectorAll('.mpick input:checked')).map(function(c){return c.value;});
+  }
+  main.querySelector('.wcard').addEventListener('input',sync);
+  main.querySelector('.wcard').addEventListener('change',sync);
+  document.getElementById('w-issue').addEventListener('change',function(){document.getElementById('w-tw').style.display=this.checked?'':'none';});
+  document.getElementById('w-post').onclick=function(){sync();post();};
+}
+function post(){
+  var err=document.getElementById('w-err'),text=draft.text.trim();
+  if(text.length<3){err.textContent='Write a few words for the next shift first.';document.getElementById('w-text').focus();return;}
+  var name=draft.name.trim()||'Sandbox visitor';
+  var e={id:'e'+(++uid),day:0,shift:+draft.shift,author:null,name:name,role:'Visitor',machines:MACHINES.filter(function(m){return draft.machines.indexOf(m)>-1;}),text:text,date:new Date(),mine:true,issue:null};
+  if(draft.issue){
+    var t=draft.title.trim()||text.split(/[.\n!?]/)[0].slice(0,70);
+    var iss={id:'v'+uid,title:t,machine:e.machines[0]||'General',sev:'med',day:0,date:new Date(),by:name,detail:text,resolved:false,mine:true,open:false,match:(function(id){return function(x){return x.id===id;};})(e.id)};
+    ISSUES.unshift(iss);e.issue=iss.id;
+  }
+  MINE.unshift(e);
+  draft={name:draft.name,shift:null,machines:[],issue:false,title:'',text:''};
+  S.view='feed';
+  render();
+  window.scrollTo(0,0);
+  var el=document.getElementById(e.id);if(el)el.focus({preventScroll:true});
+  toast('Posted to the top of the feed'+(e.issue?' and added to Open Issues':'')+'. Gone when you close the tab.');
+}
+
+/* ---------- shell ---------- */
+var tt;
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},3600);}
+function counts(){
+  document.getElementById('c-feed').textContent=ENTRIES.length+MINE.length;
+  document.getElementById('c-issues').textContent=openIssues().length;
+  document.getElementById('c-mach').textContent=MACHINES.length;
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
+    if(b.getAttribute('data-go')===S.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+}
+function render(keep,focusId){
+  ({feed:vFeed,search:vSearch,issues:vIssues,machines:vMachines,write:vWrite}[S.view]||vFeed)();
+  counts();
+  var hs='#'+S.view+(S.view==='search'&&S.q?'='+encodeURIComponent(S.q):'');
+  try{if(location.hash!==hs)history.replaceState(null,'',hs);}catch(x){}
+  if(focusId){var f=document.getElementById(focusId);if(f)f.focus();}
+}
+function go(v,noScroll){
+  S.view=v;render();
+  if(!noScroll)window.scrollTo(0,0);
+  if(v==='search'){var q=document.getElementById('q');if(q){q.focus();var l=q.value.length;try{q.setSelectionRange(l,l);}catch(x){}}}
+  else if(v==='write'){var n=document.getElementById('w-text');if(n)n.focus();}
+  else main.focus({preventScroll:true});
+}
+
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  var a;
+  if((a=b.getAttribute('data-go'))){go(a);return;}
+  if((a=b.getAttribute('data-machine'))){S.machine=a;S.shift='all';go('feed');setTimeout(function(){var f=document.querySelector('.bar');if(f)f.scrollIntoView({block:'start'});},0);toast('Showing entries tagged '+a+'.');return;}
+  if((a=b.getAttribute('data-search'))){S.q=a;go('search');return;}
+  if((a=b.getAttribute('data-order'))){S.order=a;results();var nb=document.querySelector('[data-order="'+a+'"]');if(nb)nb.focus();return;}
+  if((a=b.getAttribute('data-resolve'))){var i=issueById(a);i.resolved=true;i.open=false;render();toast('"'+i.title+'" marked resolved. Memory only.');return;}
+  if((a=b.getAttribute('data-reopen'))){var j=issueById(a);j.resolved=false;render();toast('"'+j.title+'" reopened.');return;}
+  if((a=b.getAttribute('data-toggle'))){var k=issueById(a);k.open=!k.open;render();var tb=document.querySelector('[data-toggle="'+a+'"]');if(tb)tb.focus();return;}
+});
+
+function fromHash(){
+  var h=decodeURIComponent((location.hash||'').slice(1)),v=h.split('=')[0];
+  if(v==='search'&&h.indexOf('=')>-1)S.q=h.slice(h.indexOf('=')+1);
+  S.view=['feed','search','issues','machines','write'].indexOf(v)>-1?v:'feed';
+}
+window.addEventListener('hashchange',function(){fromHash();go(S.view);});
+fromHash();
+render();
+})();
+</script>
+</body>
+</html>
