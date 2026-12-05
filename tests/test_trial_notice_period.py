@@ -6,7 +6,7 @@ A yearly plan once got "$399/mo ... then monthly after that" (Sep 2026).
 """
 import os, sys, tempfile
 
-os.environ['STORE_DB_PATH'] = tempfile.mktemp(suffix='.db')
+os.environ['STORE_DB_PATH'] = os.path.join(tempfile.mkdtemp(), 'store.db')
 os.environ.setdefault('KLAVIYO_API_KEY', '')
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import store_api
