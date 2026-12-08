@@ -10,7 +10,9 @@ complete, nothing personal ever comes back, and junk ids never reach Stripe.
 """
 import os, sys, tempfile
 
-os.environ['STORE_DB_PATH'] = tempfile.mktemp(suffix='.db')
+_fd, _db_path = tempfile.mkstemp(suffix='.db')
+os.close(_fd)
+os.environ['STORE_DB_PATH'] = _db_path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import store_api
