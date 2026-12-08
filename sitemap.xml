@@ -225,4 +225,24 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://store.plainspokenfoundrynine.com/sandbox/shiftlog-sandbox.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://store.plainspokenfoundrynine.com/sandbox/flowtrack-sandbox.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://store.plainspokenfoundrynine.com/sandbox/inspectr-sandbox.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://store.plainspokenfoundrynine.com/sandbox/landlordr-sandbox.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
