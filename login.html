@@ -347,28 +347,48 @@
         var subscribed=params.get('subscribed');
         var sessionId=params.get('session_id');
         if(subscribed){
-            // Fire GA4 purchase event (deduped by session_id via sessionStorage)
+            // GA4 purchase event: only for a checkout Stripe says is complete, once per session.
+            // It used to fire on any visit to login.html?subscribed=<app>, so reloads, reopened
+            // tabs, bookmarks, link previews and hand-typed URLs all counted as sales: GA logged
+            // 97 purchases Dec 1-6 2026 while Stripe had no completed checkout. Now:
+            //   - no real Stripe session id in the URL -> no event (no Date.now() fallback id)
+            //   - the store API must confirm the session is complete -> else no event
+            //   - a test-mode session -> no event
+            //   - dedupe in localStorage, so a second tab or a later visit can't re-send it
+            // If the API can't be reached the event is skipped: a missed count is better
+            // than a made-up one, and Stripe stays the record of real sales.
             try {
-                var dedupeKey='pf9_purchase_fired_'+(sessionId||subscribed);
-                if(typeof gtag==='function' && !sessionStorage.getItem(dedupeKey)){
-                    var prodKey=(subscribed||'').toUpperCase();
-                    var price=PRICE_MAP[prodKey]||0;
-                    gtag('event','purchase',{
-                        transaction_id: sessionId||(prodKey+'-'+Date.now()),
-                        value: price,
-                        currency:'USD',
-                        items:[{item_id: prodKey, item_name: prodKey, price: price, quantity:1}]
-                    });
-                    // Named funnel step. Via gtag, not posthog.capture:
-                    // the mirror shim above forwards gtag events to PostHog, so a direct call too
-                    // would double-count. No email — it is not in the URL and must not be put
-                    // there; PostHog joins to checkout_started on the browser's distinct_id.
-                    gtag('event','subscription_started',{
-                        app: prodKey,
-                        amount: price,
-                        source: 'storefront'
-                    });
-                    sessionStorage.setItem(dedupeKey,'1');
+                var validId=/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId||'');
+                var dedupeKey='pf9_purchase_fired_'+sessionId;
+                var alreadySent=false;
+                try { alreadySent=!!localStorage.getItem(dedupeKey); } catch(e){}
+                if(validId && !alreadySent && typeof gtag==='function'){
+                    fetch(API+'/checkout-result?session_id='+encodeURIComponent(sessionId))
+                    .then(function(r){return r.ok?r.json():{complete:false};})
+                    .then(function(d){
+                        if(!d || d.complete!==true || d.livemode!==true) return;
+                        try { if(localStorage.getItem(dedupeKey)) return; } catch(e){}
+                        var prodKey=(d.product||'').toUpperCase();
+                        if(!prodKey) return;
+                        var price=PRICE_MAP[prodKey]||0;
+                        gtag('event','purchase',{
+                            transaction_id: sessionId,
+                            value: price,
+                            currency:'USD',
+                            items:[{item_id: prodKey, item_name: prodKey, price: price, quantity:1}]
+                        });
+                        // Named funnel step. Via gtag, not posthog.capture:
+                        // the mirror shim above forwards gtag events to PostHog, so a direct call too
+                        // would double-count. No email — it is not in the URL and must not be put
+                        // there; PostHog joins to checkout_started on the browser's distinct_id.
+                        gtag('event','subscription_started',{
+                            app: prodKey,
+                            amount: price,
+                            source: 'storefront'
+                        });
+                        try { localStorage.setItem(dedupeKey,'1'); } catch(e){}
+                    })
+                    .catch(function(){});
                 }
             } catch(e){}
 

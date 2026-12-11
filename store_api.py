@@ -2316,6 +2316,57 @@ def create_checkout_session():
     return _cors_response(jsonify({'url': session.url}))
 
 
+_CHECKOUT_SESSION_ID_RE = re.compile(r'^cs_(live|test)_[A-Za-z0-9]{10,200}$')
+
+
+@store_bp.route('/checkout-result', methods=['GET', 'OPTIONS'])
+def checkout_result():
+    """Did this Stripe Checkout session actually complete?
+
+    login.html asks this before it sends GA4's `purchase` event. It used to fire
+    on any visit to login.html?subscribed=<app>, so a reload, a reopened tab, a
+    bookmark, a link preview or a hand-typed URL each counted as a sale. GA
+    logged 97 "purchases" Dec 1-6 2026 while Stripe had no completed checkout
+    at all (the five sessions started Dec 4 all expired unpaid).
+
+    Answers only for a real, completed session, and only with what the success
+    page already implies: product, plan, mode, live/test. Never the customer's
+    email or name. Anything else gets {'complete': False}.
+    """
+    if request.method == 'OPTIONS':
+        return _cors_response(jsonify({}))
+    if _visitor_throttled('checkout-result', 30, 600):
+        return _cors_response(jsonify({'complete': False}), 429)
+
+    session_id = (request.args.get('session_id') or '').strip()
+    if not stripe or not _CHECKOUT_SESSION_ID_RE.match(session_id):
+        return _cors_response(jsonify({'complete': False}))
+
+    try:
+        session = stripe.checkout.Session.retrieve(session_id)
+    except Exception as e:
+        print(f'[Store API] checkout-result lookup failed: {type(e).__name__}')
+        return _cors_response(jsonify({'complete': False}))
+
+    def _get(obj, key, default=None):
+        try:
+            return obj.get(key, default)
+        except AttributeError:
+            return getattr(obj, key, default)
+
+    if _get(session, 'status') != 'complete':
+        return _cors_response(jsonify({'complete': False}))
+
+    metadata = _get(session, 'metadata') or {}
+    return _cors_response(jsonify({
+        'complete': True,
+        'product': (_get(metadata, 'product') or '').upper(),
+        'plan': _get(metadata, 'plan') or '',
+        'mode': _get(session, 'mode') or '',
+        'livemode': bool(_get(session, 'livemode')),
+    }))
+
+
 @store_bp.route('/subscription-status', methods=['GET'])
 def subscription_status():
     """Read-only status lookup the individual apps call to enforce access.
