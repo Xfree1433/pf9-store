@@ -21,12 +21,15 @@ DONE = 'cs_live_' + 'a' * 40
 OPEN = 'cs_live_' + 'b' * 40
 EXPIRED = 'cs_live_' + 'c' * 40
 TEST_DONE = 'cs_test_' + 'd' * 40
+TRIAL = 'cs_live_' + 'e' * 40
+CLEARING = 'cs_live_' + 'f' * 40
 lookups = []
 
 
-def _session(status, livemode=True):
+def _session(status, livemode=True, payment_status='paid', amount_total=6900):
     return {
         'status': status, 'mode': 'subscription', 'livemode': livemode,
+        'payment_status': payment_status, 'amount_total': amount_total, 'currency': 'usd',
         'customer_email': 'buyer@example.com',
         'customer_details': {'email': 'buyer@example.com', 'name': 'Buyer'},
         'metadata': {'product': 'flowtrack', 'plan': '', 'name': 'Buyer', 'company': 'Acme'},
@@ -40,7 +43,9 @@ class _Stripe:
             def retrieve(sid):
                 lookups.append(sid)
                 table = {DONE: _session('complete'), OPEN: _session('open'),
-                         EXPIRED: _session('expired'), TEST_DONE: _session('complete', False)}
+                         EXPIRED: _session('expired'), TEST_DONE: _session('complete', False),
+                         TRIAL: _session('complete', payment_status='no_payment_required', amount_total=0),
+                         CLEARING: _session('complete', payment_status='unpaid')}
                 if sid not in table:
                     raise Exception('No such checkout.session')
                 return table[sid]
@@ -75,6 +80,16 @@ check('buyer@example.com' not in text and 'Buyer' not in text and 'Acme' not in 
       'complete session: no email, name or company in the answer')
 check(r.headers.get('Access-Control-Allow-Origin') == 'https://store.plainspokenfoundrynine.com',
       'CORS limited to the store')
+
+check(body.get('outcome') == 'paid' and body.get('amount') == 69 and body.get('currency') == 'USD',
+      'paid session: outcome paid, amount is what Stripe charged')
+
+b = get(TRIAL).get_json()
+check(b.get('complete') is True and b.get('outcome') == 'trial' and b.get('amount') == 0,
+      'free-trial session: outcome trial, amount 0 (page sends trial_started, not purchase)')
+b = get(CLEARING).get_json()
+check(b.get('outcome') == 'pending' and b.get('amount') == 0,
+      'payment still clearing: outcome pending (page sends nothing)')
 
 check(get(OPEN).get_json() == {'complete': False}, 'open (unpaid) session: not complete')
 check(get(EXPIRED).get_json() == {'complete': False}, 'expired session: not complete')

@@ -2330,8 +2330,9 @@ def checkout_result():
     at all (the five sessions started Dec 4 all expired unpaid).
 
     Answers only for a real, completed session, and only with what the success
-    page already implies: product, plan, mode, live/test. Never the customer's
-    email or name. Anything else gets {'complete': False}.
+    page already implies: product, plan, mode, live/test, and whether it was a
+    paid purchase or a free-trial start (with the amount charged). Never the
+    customer's email or name. Anything else gets {'complete': False}.
     """
     if request.method == 'OPTIONS':
         return _cors_response(jsonify({}))
@@ -2357,9 +2358,30 @@ def checkout_result():
     if _get(session, 'status') != 'complete':
         return _cors_response(jsonify({'complete': False}))
 
+    # A complete checkout is not always a sale. Every subscription plan starts a
+    # free trial, so Stripe completes the checkout with nothing charged
+    # (payment_status 'no_payment_required'). The page reports that as a trial,
+    # never as a purchase. Only 'paid' with money taken is a purchase, and its
+    # value is what Stripe actually charged, not a price list in the page.
+    # 'unpaid' (a delayed payment method still clearing) is neither yet.
+    payment_status = _get(session, 'payment_status') or ''
+    try:
+        amount_cents = int(_get(session, 'amount_total') or 0)
+    except (TypeError, ValueError):
+        amount_cents = 0
+    if payment_status == 'paid' and amount_cents > 0:
+        outcome = 'paid'
+    elif payment_status == 'no_payment_required':
+        outcome = 'trial'
+    else:
+        outcome = 'pending'
+
     metadata = _get(session, 'metadata') or {}
     return _cors_response(jsonify({
         'complete': True,
+        'outcome': outcome,
+        'amount': round(amount_cents / 100, 2) if outcome == 'paid' else 0,
+        'currency': (_get(session, 'currency') or 'usd').upper(),
         'product': (_get(metadata, 'product') or '').upper(),
         'plan': _get(metadata, 'plan') or '',
         'mode': _get(session, 'mode') or '',
