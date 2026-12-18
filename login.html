@@ -328,47 +328,75 @@
     (function(){
         var API='https://app.plainspokenfoundrynine.com/store-api';
 
-        // Product price map for GA4 purchase-event value attribution.
-        // Keep in sync with index.html openSubscribe calls. A product missing from here
-        // reports value 0 rather than erroring, so a gap is silent and shows up only as
-        // revenue that quietly does not appear. OPSIQ was missing until 2026-08-04 —
-        // every OPSIQ sale would have been booked at $0. Checked the rest at the same
-        // time; all twelve others match their storefront button. COMPLI is deliberately
-        // absent: it is the free tier and has no Subscribe button to price.
-        var PRICE_MAP={
-            FLOWTRACK:99, QUALIFI:79, SHIFTLOG:49, REPORTR:59, INSPECTR:49,
-            LANDLORDR:89, TENANTLINK:49, PROPERTY_BUNDLE:119,
-            PERMITR:299, TASKFLOW:69, OPSIQ:199,
-            EXTRACTR:149, SUPPORTR:79, MAINTAINR:99
-        };
+        // No price list here any more. A purchase's value is the amount Stripe says it
+        // charged (from /checkout-result), so it can't drift from the storefront the way the
+        // old PRICE_MAP did (it still held the pre-August prices and lacked several apps).
 
         // Show success banner if redirected from Stripe
         var params=new URLSearchParams(window.location.search);
         var subscribed=params.get('subscribed');
         var sessionId=params.get('session_id');
         if(subscribed){
-            // Fire GA4 purchase event (deduped by session_id via sessionStorage)
+            // GA4 events for a Stripe checkout, sent only for a checkout Stripe confirms, once each.
+            // The page used to send `purchase` on any visit to login.html?subscribed=<app>, so
+            // reloads, reopened tabs, bookmarks, link previews and hand-typed URLs all counted as
+            // sales: GA logged 97 purchases Dec 1-6 2026 while Stripe had no completed checkout.
+            // Now:
+            //   - no real Stripe session id in the URL -> nothing (no Date.now() fallback id)
+            //   - the store API must confirm the session is complete and live -> else nothing
+            //   - outcome 'trial' (free trial started, nothing charged) -> `trial_started` only,
+            //     NEVER `purchase`: a trial is not a sale until it converts
+            //   - outcome 'paid' (money taken) -> `purchase` + `subscription_started`, valued at
+            //     what Stripe charged
+            //   - outcome 'pending' (payment still clearing) -> nothing
+            //   - dedupe in localStorage, so a second tab or a later visit can't re-send it
+            // If the API can't be reached nothing is sent: a missed count is better than a
+            // made-up one, and Stripe stays the record of real sales.
             try {
-                var dedupeKey='pf9_purchase_fired_'+(sessionId||subscribed);
-                if(typeof gtag==='function' && !sessionStorage.getItem(dedupeKey)){
-                    var prodKey=(subscribed||'').toUpperCase();
-                    var price=PRICE_MAP[prodKey]||0;
-                    gtag('event','purchase',{
-                        transaction_id: sessionId||(prodKey+'-'+Date.now()),
-                        value: price,
-                        currency:'USD',
-                        items:[{item_id: prodKey, item_name: prodKey, price: price, quantity:1}]
-                    });
-                    // Named funnel step. Via gtag, not posthog.capture:
-                    // the mirror shim above forwards gtag events to PostHog, so a direct call too
-                    // would double-count. No email — it is not in the URL and must not be put
-                    // there; PostHog joins to checkout_started on the browser's distinct_id.
-                    gtag('event','subscription_started',{
-                        app: prodKey,
-                        amount: price,
-                        source: 'storefront'
-                    });
-                    sessionStorage.setItem(dedupeKey,'1');
+                var validId=/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(sessionId||'');
+                var dedupeKey='pf9_purchase_fired_'+sessionId;
+                var alreadySent=false;
+                try { alreadySent=!!localStorage.getItem(dedupeKey); } catch(e){}
+                if(validId && !alreadySent && typeof gtag==='function'){
+                    fetch(API+'/checkout-result?session_id='+encodeURIComponent(sessionId))
+                    .then(function(r){return r.ok?r.json():{complete:false};})
+                    .then(function(d){
+                        if(!d || d.complete!==true || d.livemode!==true) return;
+                        try { if(localStorage.getItem(dedupeKey)) return; } catch(e){}
+                        var prodKey=(d.product||'').toUpperCase();
+                        if(!prodKey) return;
+                        var currency=(d.currency||'USD').toUpperCase();
+                        // Via gtag, not posthog.capture: the mirror shim above forwards gtag
+                        // events to PostHog, so a direct call too would double-count. No email —
+                        // it is not in the URL and must not be put there; PostHog joins to
+                        // checkout_started on the browser's distinct_id.
+                        if(d.outcome==='trial'){
+                            gtag('event','trial_started',{
+                                app: prodKey,
+                                plan: d.plan||'',
+                                transaction_id: sessionId,
+                                source: 'storefront'
+                            });
+                        } else if(d.outcome==='paid'){
+                            var amount=Number(d.amount)||0;
+                            if(amount<=0) return;
+                            gtag('event','purchase',{
+                                transaction_id: sessionId,
+                                value: amount,
+                                currency: currency,
+                                items:[{item_id: prodKey, item_name: prodKey, price: amount, quantity:1}]
+                            });
+                            gtag('event','subscription_started',{
+                                app: prodKey,
+                                amount: amount,
+                                source: 'storefront'
+                            });
+                        } else {
+                            return;
+                        }
+                        try { localStorage.setItem(dedupeKey,'1'); } catch(e){}
+                    })
+                    .catch(function(){});
                 }
             } catch(e){}
 

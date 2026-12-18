@@ -38,6 +38,7 @@ import sqlite3
 import os
 import string
 import secrets
+import hashlib
 import time
 import html
 import re
@@ -67,6 +68,17 @@ STORE_URL = 'https://store.plainspokenfoundrynine.com'
 EMAIL_FROM_CUSTOMER = os.environ.get('EMAIL_FROM_CUSTOMER', 'PF9 <welcome@plainspokenfoundrynine.com>')
 EMAIL_FROM_INTERNAL = os.environ.get('EMAIL_FROM_INTERNAL', 'PF9 Alerts <alerts@plainspokenfoundrynine.com>')
 NOTIFY_EMAIL        = os.environ.get('NOTIFY_EMAIL', '')
+
+# ── GA4 Measurement Protocol (server-side purchase for a trial that converts) ──
+# The storefront reports a free-trial start as `trial_started` and never as a
+# purchase. The sale happens ~30 days later, when Stripe charges the first
+# invoice, and no browser is open then, so the server sends that `purchase`.
+# Both unset = nothing is sent (logged once per conversion). The API secret is
+# made in GA4 Admin > Data streams > the store stream > Measurement Protocol.
+GA4_MEASUREMENT_ID = os.environ.get('GA4_MEASUREMENT_ID', 'G-RWJKZXGNPF')
+GA4_API_SECRET     = os.environ.get('GA4_API_SECRET', '')
+GA4_MP_URL         = 'https://www.google-analytics.com/mp/collect'
+_GA_CLIENT_ID_RE   = re.compile(r'^\d{1,20}\.\d{1,20}$')
 
 # Shared secret presented to an app's registration endpoint to prove this is the
 # store fulfilling a paid subscription, for apps that keep public signup closed.
@@ -1860,6 +1872,19 @@ def init_db():
             )
         ''')
 
+        # One row per subscription once its first paid invoice has been seen, so a
+        # trial's conversion is reported to GA4 exactly once: not again for every
+        # monthly renewal, and not again when Stripe retries the webhook.
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS ga_first_payment (
+                stripe_subscription_id  TEXT PRIMARY KEY,
+                invoice_id              TEXT,
+                billing_reason          TEXT,
+                reported                INTEGER NOT NULL DEFAULT 0,
+                seen_at                 TEXT NOT NULL
+            )
+        ''')
+
         cols = {row['name'] for row in conn.execute("PRAGMA table_info(subscriptions)").fetchall()}
         add_column('trial_end', 'TEXT')
         # Claim-marker for the day-27 pre-charge email. Holds the trial_end the
@@ -2212,6 +2237,12 @@ def create_checkout_session():
     email   = (data.get('email') or '').strip()
     name    = (data.get('name') or '').strip()
     company = (data.get('company') or '').strip()
+    # The browser's GA4 client id (from the _ga cookie), so the server-side
+    # purchase sent when a trial converts joins the same visitor in GA4. Not
+    # personal data, but validated anyway so nothing else rides in on it.
+    ga_client_id = (data.get('ga_client_id') or '').strip()
+    if not _GA_CLIENT_ID_RE.match(ga_client_id):
+        ga_client_id = ''
     # Absent or false means no consent. Deliberately not in the required-field
     # check below: a tick you cannot check out without is not consent, and it
     # would put a marketing gate in front of a paying customer.
@@ -2261,8 +2292,14 @@ def create_checkout_session():
         # not charged until the trial ends, at which point Stripe auto-converts to
         # the paid subscription. A one-time Show Pass has no subscription to trial,
         # and passing subscription_data in payment mode is a Stripe API error.
-        if checkout_mode == 'subscription' and want_trial:
-            session_kwargs['subscription_data'] = {'trial_period_days': TRIAL_PERIOD_DAYS}
+        if checkout_mode == 'subscription':
+            # On the subscription itself (not only the session) so its invoices,
+            # a month later, still know the product and the GA4 visitor.
+            session_kwargs['subscription_data'] = {
+                'metadata': {'product': product, 'ga_client_id': ga_client_id},
+            }
+            if want_trial:
+                session_kwargs['subscription_data']['trial_period_days'] = TRIAL_PERIOD_DAYS
         session = stripe.checkout.Session.create(**session_kwargs)
     except Exception as e:
         print(f'[Store API] Stripe error: {e}')
@@ -2314,6 +2351,79 @@ def create_checkout_session():
         _klaviyo_subscribe(email, list_id=KLAVIYO_LIST_CONSENT)
 
     return _cors_response(jsonify({'url': session.url}))
+
+
+_CHECKOUT_SESSION_ID_RE = re.compile(r'^cs_(live|test)_[A-Za-z0-9]{10,200}$')
+
+
+@store_bp.route('/checkout-result', methods=['GET', 'OPTIONS'])
+def checkout_result():
+    """Did this Stripe Checkout session actually complete?
+
+    login.html asks this before it sends GA4's `purchase` event. It used to fire
+    on any visit to login.html?subscribed=<app>, so a reload, a reopened tab, a
+    bookmark, a link preview or a hand-typed URL each counted as a sale. GA
+    logged 97 "purchases" Dec 1-6 2026 while Stripe had no completed checkout
+    at all (the five sessions started Dec 4 all expired unpaid).
+
+    Answers only for a real, completed session, and only with what the success
+    page already implies: product, plan, mode, live/test, and whether it was a
+    paid purchase or a free-trial start (with the amount charged). Never the
+    customer's email or name. Anything else gets {'complete': False}.
+    """
+    if request.method == 'OPTIONS':
+        return _cors_response(jsonify({}))
+    if _visitor_throttled('checkout-result', 30, 600):
+        return _cors_response(jsonify({'complete': False}), 429)
+
+    session_id = (request.args.get('session_id') or '').strip()
+    if not stripe or not _CHECKOUT_SESSION_ID_RE.match(session_id):
+        return _cors_response(jsonify({'complete': False}))
+
+    try:
+        session = stripe.checkout.Session.retrieve(session_id)
+    except Exception as e:
+        print(f'[Store API] checkout-result lookup failed: {type(e).__name__}')
+        return _cors_response(jsonify({'complete': False}))
+
+    def _get(obj, key, default=None):
+        try:
+            return obj.get(key, default)
+        except AttributeError:
+            return getattr(obj, key, default)
+
+    if _get(session, 'status') != 'complete':
+        return _cors_response(jsonify({'complete': False}))
+
+    # A complete checkout is not always a sale. Every subscription plan starts a
+    # free trial, so Stripe completes the checkout with nothing charged
+    # (payment_status 'no_payment_required'). The page reports that as a trial,
+    # never as a purchase. Only 'paid' with money taken is a purchase, and its
+    # value is what Stripe actually charged, not a price list in the page.
+    # 'unpaid' (a delayed payment method still clearing) is neither yet.
+    payment_status = _get(session, 'payment_status') or ''
+    try:
+        amount_cents = int(_get(session, 'amount_total') or 0)
+    except (TypeError, ValueError):
+        amount_cents = 0
+    if payment_status == 'paid' and amount_cents > 0:
+        outcome = 'paid'
+    elif payment_status == 'no_payment_required':
+        outcome = 'trial'
+    else:
+        outcome = 'pending'
+
+    metadata = _get(session, 'metadata') or {}
+    return _cors_response(jsonify({
+        'complete': True,
+        'outcome': outcome,
+        'amount': round(amount_cents / 100, 2) if outcome == 'paid' else 0,
+        'currency': (_get(session, 'currency') or 'usd').upper(),
+        'product': (_get(metadata, 'product') or '').upper(),
+        'plan': _get(metadata, 'plan') or '',
+        'mode': _get(session, 'mode') or '',
+        'livemode': bool(_get(session, 'livemode')),
+    }))
 
 
 @store_bp.route('/subscription-status', methods=['GET'])
@@ -2419,6 +2529,14 @@ def stripe_webhook():
 
     elif event['type'] == 'invoice.payment_failed':
         _handle_payment_failed(obj)
+
+    elif event['type'] == 'invoice.paid':
+        # Fail-soft: analytics must never turn a paid invoice into a webhook
+        # error (Stripe would retry, and other handlers may not be idempotent).
+        try:
+            _handle_invoice_paid(obj)
+        except Exception as e:
+            print(f'[Store API] invoice.paid GA4 report error: {type(e).__name__}: {e}')
 
     elif event['type'] == 'customer.subscription.trial_will_end':
         _handle_trial_will_end(obj)
@@ -3184,6 +3302,95 @@ def _handle_trial_will_end(sub):
             )
             conn.commit()
         print(f'[Store API] ALERT: pre-charge notice FAILED for {row["email"]} ({subscription_id})')
+
+
+def _invoice_subscription(invoice):
+    """(subscription_id, subscription metadata) from an invoice, for both the
+    older API shape (invoice.subscription / subscription_details) and the newer
+    one (invoice.parent.subscription_details)."""
+    parent = (invoice.get('parent') or {}).get('subscription_details') or {}
+    sub_id = invoice.get('subscription') or parent.get('subscription') or ''
+    if isinstance(sub_id, dict):
+        sub_id = sub_id.get('id', '')
+    meta = parent.get('metadata') or (invoice.get('subscription_details') or {}).get('metadata') or {}
+    return sub_id, dict(meta)
+
+
+def _handle_invoice_paid(invoice):
+    """Report a free trial's conversion to GA4 as the purchase it is.
+
+    Only a subscription's FIRST invoice with money in it counts, once:
+      - $0 invoices (the trial-start invoice) are ignored;
+      - a first paid invoice with billing_reason 'subscription_create' is a
+        checkout that charged up front, which login.html already reported as a
+        purchase, so it is recorded here but not sent again;
+      - any later paid invoice is a renewal, not a new sale.
+    Test-mode invoices are ignored.
+    """
+    if not invoice.get('livemode'):
+        return
+    try:
+        amount_cents = int(invoice.get('amount_paid') or 0)
+    except (TypeError, ValueError):
+        return
+    if amount_cents <= 0:
+        return
+    sub_id, meta = _invoice_subscription(invoice)
+    if not sub_id:
+        return
+    reason = invoice.get('billing_reason') or ''
+    invoice_id = invoice.get('id') or ''
+
+    with get_db() as conn:
+        cur = conn.execute(
+            '''INSERT OR IGNORE INTO ga_first_payment
+               (stripe_subscription_id, invoice_id, billing_reason, reported, seen_at)
+               VALUES (?, ?, ?, 0, ?)''',
+            (sub_id, invoice_id, reason, datetime.utcnow().isoformat()))
+        conn.commit()
+        if cur.rowcount == 0:
+            return  # not the first paid invoice, or a webhook retry
+        row = conn.execute('SELECT product FROM subscriptions WHERE stripe_subscription_id = ?',
+                           (sub_id,)).fetchone()
+
+    if reason == 'subscription_create':
+        return  # charged at checkout; the storefront already sent this purchase
+
+    product = ((row['product'] if row else '') or meta.get('product') or '').upper()
+    client_id = meta.get('ga_client_id') or ''
+    if not _GA_CLIENT_ID_RE.match(client_id):
+        # No browser id (GA blocked at checkout). The sale still counts; it just
+        # can't join the visitor who started the trial.
+        client_id = f'{int(hashlib.sha256(sub_id.encode()).hexdigest()[:8], 16)}.{int(time.time())}'
+    if not GA4_API_SECRET:
+        print(f'[Store API] GA4_API_SECRET unset: trial conversion {sub_id} not reported to GA4')
+        return
+
+    value = round(amount_cents / 100, 2)
+    payload = {
+        'client_id': client_id,
+        'non_personalized_ads': True,
+        'events': [{
+            'name': 'purchase',
+            'params': {
+                'transaction_id': invoice_id,
+                'value': value,
+                'currency': (invoice.get('currency') or 'usd').upper(),
+                'items': [{'item_id': product, 'item_name': product, 'price': value, 'quantity': 1}],
+                'source': 'trial_conversion',
+            },
+        }],
+    }
+    r = http_requests.post(GA4_MP_URL, params={'measurement_id': GA4_MEASUREMENT_ID,
+                                               'api_secret': GA4_API_SECRET},
+                           json=payload, timeout=5)
+    if r.status_code < 300:
+        with get_db() as conn:
+            conn.execute('UPDATE ga_first_payment SET reported = 1 WHERE stripe_subscription_id = ?', (sub_id,))
+            conn.commit()
+        print(f'[Store API] GA4 purchase sent for trial conversion {sub_id} ({product}, {value})')
+    else:
+        print(f'[Store API] GA4 purchase for {sub_id} failed: HTTP {r.status_code}')
 
 
 def _handle_payment_failed(invoice):

@@ -1221,6 +1221,15 @@
             gtag('event', 'checkout_started', { product: product, plan: plan });
         }
 
+        // GA4 client id from the _ga cookie ("GA1.1.<id>.<time>" -> "<id>.<time>"),
+        // so the purchase the server reports when a free trial converts a month
+        // from now joins this same visitor. Empty when GA is blocked; that is fine.
+        var gaClientId = '';
+        try {
+            var gaMatch = document.cookie.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.(\d+\.\d+)/);
+            if (gaMatch) gaClientId = gaMatch[1];
+        } catch (err) {}
+
         fetch(API_URL + '/create-checkout-session', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1229,7 +1238,9 @@
                 // Ignored by any build older than the consent change. Ship the
                 // API side first: this field arriving at a server that does not
                 // read it means the customer ticks the box and nothing happens.
-                marketing_consent: consent
+                marketing_consent: consent,
+                // Ignored by an API without the trial-conversion change.
+                ga_client_id: gaClientId
             })
         })
         .then(function(r) { return r.json(); })
